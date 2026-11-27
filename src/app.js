@@ -7,6 +7,8 @@ const pgSession = require('connect-pg-simple')(session);
 const pool = require('./config/db');
 
 const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const { csrfProtection } = require('./middleware/csrf');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 
 const app = express();
@@ -58,6 +60,8 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(csrfProtection);
+
 // Routes
 app.get('/', (req, res) => {
   res.render('public/home', { title: 'Beranda' });
@@ -75,6 +79,7 @@ app.get('/health', async (req, res) => {
 
 app.use(authRoutes);
 app.use(dashboardRoutes);
+app.use(adminRoutes);
 
 // 404 dan penanganan error (tidak membocorkan detail teknis)
 app.use((req, res) => {

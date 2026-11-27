@@ -1,4 +1,18 @@
 <%- include('../partials/header') %>
 <h3>Dashboard Admin</h3>
-<p>Selamat datang, <%= currentUser.nama %>. Ringkasan kos akan ditampilkan di sini nanti.</p>
+<p>Selamat datang, <%= currentUser.nama %>.</p>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <a href="/admin/accounts/pending" class="text-decoration-none">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="text-muted small">Akun menunggu konfirmasi</div>
+          <div class="display-6"><%= pending %></div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+<p class="text-muted mt-4 small">Ringkasan lain (kamar, tagihan, keluhan) akan ditambahkan seiring fitur dibuat.</p>
 <%- include('../partials/footer') %>

@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<h3 class="mb-3">Konfirmasi Akun</h3>
+
+<% if (accounts.length === 0) { %>
+  <div class="alert alert-info">Tidak ada akun yang menunggu konfirmasi.</div>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-bordered bg-white align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Nama</th>
+          <th>Email</th>
+          <th>No. HP</th>
+          <th>Tanggal daftar</th>
+          <th style="min-width: 380px;">Tindakan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% accounts.forEach(a => { %>
+          <tr>
+            <td><%= a.nama %></td>
+            <td><%= a.email %></td>
+            <td><%= a.kontak %></td>
+            <td><%= new Date(a.created_at).toLocaleDateString('id-ID') %></td>
+            <td>
+              <form method="POST" class="d-flex gap-2">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="text" name="alasan" class="form-control form-control-sm"
+                       placeholder="Alasan penolakan (opsional)" maxlength="255">
+                <button formaction="/admin/accounts/<%= a.id %>/approve"
+                        class="btn btn-success btn-sm">Setujui</button>
+                <button formaction="/admin/accounts/<%= a.id %>/reject"
+                        class="btn btn-danger btn-sm">Tolak</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

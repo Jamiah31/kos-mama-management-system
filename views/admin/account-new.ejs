@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="mb-1">Buat Akun Penghuni</h4>
+        <p class="text-muted small">Akun yang dibuat Admin langsung aktif, tanpa perlu konfirmasi.</p>
+
+        <% if (errors.length) { %>
+          <div class="alert alert-danger">
+            <% errors.forEach(e => { %><div><%= e.msg %></div><% }) %>
+          </div>
+        <% } %>
+
+        <form action="/admin/accounts" method="POST" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <h6 class="mt-2">Data akun</h6>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="nama">Nama lengkap</label>
+              <input type="text" class="form-control" id="nama" name="nama" value="<%= old.nama || '' %>" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="kontak">Nomor HP</label>
+              <input type="text" class="form-control" id="kontak" name="kontak" value="<%= old.kontak || '' %>" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="email">Email</label>
+              <input type="email" class="form-control" id="email" name="email" value="<%= old.email || '' %>" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="password">Kata sandi awal (minimal 8 karakter)</label>
+              <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+          </div>
+
+          <h6 class="mt-2">Data tambahan (opsional)</h6>
+          <div class="mb-3">
+            <label class="form-label" for="alamat_asal">Alamat asal</label>
+            <input type="text" class="form-control" id="alamat_asal" name="alamat_asal" value="<%= old.alamat_asal || '' %>">
+          </div>
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label" for="nama_wali">Nama wali</label>
+              <input type="text" class="form-control" id="nama_wali" name="nama_wali" value="<%= old.nama_wali || '' %>">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label" for="kontak_wali">Nomor HP wali</label>
+              <input type="text" class="form-control" id="kontak_wali" name="kontak_wali" value="<%= old.kontak_wali || '' %>">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label" for="hubungan_wali">Hubungan wali</label>
+              <input type="text" class="form-control" id="hubungan_wali" name="hubungan_wali"
+                     placeholder="Contoh: Ibu" value="<%= old.hubungan_wali || '' %>">
+            </div>
+          </div>
+
+          <button class="btn btn-dark">Simpan</button>
+          <a href="/admin/dashboard" class="btn btn-outline-secondary">Batal</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

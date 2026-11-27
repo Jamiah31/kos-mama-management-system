@@ -1,14 +1,10 @@
 const bcrypt = require('bcrypt');
+const { userError } = require('../utils/errors');
 const userRepository = require('../repositories/userRepository');
 
 const SALT_ROUNDS = 10;
 
 // Error yang pesannya aman ditampilkan ke pengguna
-function userError(message) {
-  const err = new Error(message);
-  err.isUserError = true;
-  return err;
-}
 
 async function register({ nama, email, kontak, password }) {
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
