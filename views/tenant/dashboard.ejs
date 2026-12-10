@@ -1,4 +1,17 @@
-<%- include('../partials/header') %>
-<h3>Dashboard Penghuni</h3>
-<p>Selamat datang, <%= currentUser.nama %>. Informasi sewa dan tagihan akan ditampilkan di sini nanti.</p>
-<%- include('../partials/footer') %>
+<%- include('../partials/head', { title: 'Dashboard Penghuni' }) %>
+<div class="app">
+  <%- include('../partials/sidebar-tenant', { active: 'Beranda' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Portal penghuni</p>
+        <h1>Halo, <%= currentUser.nama %></h1>
+      </div>
+    </div>
+    <div class="card">
+      <p>Informasi sewa dan tagihan akan tampil di sini setelah pengelola membuatkan sewa untuk Anda.</p>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

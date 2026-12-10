@@ -1,18 +1,29 @@
-<%- include('../partials/header') %>
-<h3>Dashboard Admin</h3>
-<p>Selamat datang, <%= currentUser.nama %>.</p>
-
-<div class="row g-3">
-  <div class="col-md-4">
-    <a href="/admin/accounts/pending" class="text-decoration-none">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <div class="text-muted small">Akun menunggu konfirmasi</div>
-          <div class="display-6"><%= pending %></div>
-        </div>
+<%- include('../partials/head', { title: 'Dashboard Admin' }) %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Dashboard' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Dashboard Admin</p>
+        <h1>Selamat datang, <%= currentUser.nama %></h1>
       </div>
-    </a>
-  </div>
+    </div>
+    <div class="stats">
+      <div class="card stat">
+        <p class="muted">Kamar terisi</p>
+        <p class="num"><%= summary.terisi %> <span class="muted">/ <%= summary.total %></span></p>
+      </div>
+      <div class="card stat">
+        <p class="muted">Penghuni aktif</p>
+        <p class="num"><%= tenants %></p>
+      </div>
+      <a class="card stat" href="/admin/accounts/pending">
+        <p class="muted">Akun menunggu konfirmasi</p>
+        <p class="num"><%= pending %></p>
+      </a>
+    </div>
+    <p class="muted" style="margin-top:24px">Ringkasan tagihan, keluhan, dan keuangan menyusul seiring fitur dibuat.</p>
+  </main>
 </div>
-<p class="text-muted mt-4 small">Ringkasan lain (kamar, tagihan, keluhan) akan ditambahkan seiring fitur dibuat.</p>
-<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

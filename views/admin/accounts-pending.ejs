@@ -1,42 +1,42 @@
-<%- include('../partials/header') %>
-<h3 class="mb-3">Konfirmasi Akun</h3>
+<%- include('../partials/head', { title: 'Konfirmasi Akun' }) %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Konfirmasi Akun' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Akun pendaftar</p>
+        <h1>Konfirmasi Akun</h1>
+      </div>
+      <a class="btn btn-outline btn-sm" href="/admin/accounts/new">Buat akun penghuni</a>
+    </div>
 
-<% if (accounts.length === 0) { %>
-  <div class="alert alert-info">Tidak ada akun yang menunggu konfirmasi.</div>
-<% } else { %>
-  <div class="table-responsive">
-    <table class="table table-bordered bg-white align-middle">
-      <thead class="table-light">
-        <tr>
-          <th>Nama</th>
-          <th>Email</th>
-          <th>No. HP</th>
-          <th>Tanggal daftar</th>
-          <th style="min-width: 380px;">Tindakan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% accounts.forEach(a => { %>
-          <tr>
-            <td><%= a.nama %></td>
-            <td><%= a.email %></td>
-            <td><%= a.kontak %></td>
-            <td><%= new Date(a.created_at).toLocaleDateString('id-ID') %></td>
-            <td>
-              <form method="POST" class="d-flex gap-2">
-                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                <input type="text" name="alasan" class="form-control form-control-sm"
-                       placeholder="Alasan penolakan (opsional)" maxlength="255">
-                <button formaction="/admin/accounts/<%= a.id %>/approve"
-                        class="btn btn-success btn-sm">Setujui</button>
-                <button formaction="/admin/accounts/<%= a.id %>/reject"
-                        class="btn btn-danger btn-sm">Tolak</button>
-              </form>
-            </td>
-          </tr>
-        <% }) %>
-      </tbody>
-    </table>
-  </div>
-<% } %>
-<%- include('../partials/footer') %>
+    <% if (accounts.length === 0) { %>
+      <div class="card"><p class="muted">Tidak ada akun yang menunggu konfirmasi.</p></div>
+    <% } else { %>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Pendaftar</th><th>No. HP</th><th>Tanggal daftar</th><th>Tindakan</th></tr>
+            <% accounts.forEach(a => { %>
+              <tr>
+                <td><b><%= a.nama %></b><br><span class="muted"><%= a.email %></span></td>
+                <td><%= a.kontak %></td>
+                <td><%= new Date(a.created_at).toLocaleDateString('id-ID') %></td>
+                <td>
+                  <form method="POST" style="display:flex;gap:8px;align-items:center;min-width:360px">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="text" name="alasan" placeholder="Alasan penolakan (opsional)" maxlength="255" style="min-height:36px">
+                    <button formaction="/admin/accounts/<%= a.id %>/approve" class="btn btn-sm">Setujui</button>
+                    <button formaction="/admin/accounts/<%= a.id %>/reject" class="btn btn-outline btn-sm">Tolak</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </main>
+</div>
+<%- include('../partials/foot') %>

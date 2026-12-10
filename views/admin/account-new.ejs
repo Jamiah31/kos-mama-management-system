@@ -1,66 +1,41 @@
-<%- include('../partials/header') %>
-<div class="row justify-content-center">
-  <div class="col-md-8">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h4 class="mb-1">Buat Akun Penghuni</h4>
-        <p class="text-muted small">Akun yang dibuat Admin langsung aktif, tanpa perlu konfirmasi.</p>
-
-        <% if (errors.length) { %>
-          <div class="alert alert-danger">
-            <% errors.forEach(e => { %><div><%= e.msg %></div><% }) %>
-          </div>
-        <% } %>
-
-        <form action="/admin/accounts" method="POST" novalidate>
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-
-          <h6 class="mt-2">Data akun</h6>
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label" for="nama">Nama lengkap</label>
-              <input type="text" class="form-control" id="nama" name="nama" value="<%= old.nama || '' %>" required>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label" for="kontak">Nomor HP</label>
-              <input type="text" class="form-control" id="kontak" name="kontak" value="<%= old.kontak || '' %>" required>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label" for="email">Email</label>
-              <input type="email" class="form-control" id="email" name="email" value="<%= old.email || '' %>" required>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label" for="password">Kata sandi awal (minimal 8 karakter)</label>
-              <input type="password" class="form-control" id="password" name="password" required>
-            </div>
-          </div>
-
-          <h6 class="mt-2">Data tambahan (opsional)</h6>
-          <div class="mb-3">
-            <label class="form-label" for="alamat_asal">Alamat asal</label>
-            <input type="text" class="form-control" id="alamat_asal" name="alamat_asal" value="<%= old.alamat_asal || '' %>">
-          </div>
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <label class="form-label" for="nama_wali">Nama wali</label>
-              <input type="text" class="form-control" id="nama_wali" name="nama_wali" value="<%= old.nama_wali || '' %>">
-            </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label" for="kontak_wali">Nomor HP wali</label>
-              <input type="text" class="form-control" id="kontak_wali" name="kontak_wali" value="<%= old.kontak_wali || '' %>">
-            </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label" for="hubungan_wali">Hubungan wali</label>
-              <input type="text" class="form-control" id="hubungan_wali" name="hubungan_wali"
-                     placeholder="Contoh: Ibu" value="<%= old.hubungan_wali || '' %>">
-            </div>
-          </div>
-
-          <button class="btn btn-dark">Simpan</button>
-          <a href="/admin/dashboard" class="btn btn-outline-secondary">Batal</a>
-        </form>
+<%- include('../partials/head', { title: 'Buat Akun Penghuni' }) %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Konfirmasi Akun' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Akun penghuni</p>
+        <h1>Buat Akun Penghuni</h1>
       </div>
     </div>
-  </div>
+    <div class="card" style="max-width:760px">
+      <p class="muted">Akun yang dibuat Admin langsung aktif, tanpa perlu konfirmasi.</p>
+      <% if (errors.length) { %>
+        <div class="alert alert-danger" style="margin-top:16px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+      <% } %>
+      <form action="/admin/accounts" method="POST" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid-2">
+          <div><label for="nama">Nama lengkap</label><input id="nama" name="nama" value="<%= old.nama || '' %>" required></div>
+          <div><label for="kontak">Nomor HP</label><input id="kontak" name="kontak" value="<%= old.kontak || '' %>" required></div>
+          <div><label for="email">Email</label><input type="email" id="email" name="email" value="<%= old.email || '' %>" required></div>
+          <div><label for="password">Kata sandi awal (minimal 8 karakter)</label><input type="password" id="password" name="password" required></div>
+        </div>
+        <h3 style="font-size:15px;margin-top:22px">Data tambahan (opsional)</h3>
+        <label for="alamat_asal">Alamat asal</label>
+        <input id="alamat_asal" name="alamat_asal" value="<%= old.alamat_asal || '' %>">
+        <div class="grid-2">
+          <div><label for="nama_wali">Nama wali</label><input id="nama_wali" name="nama_wali" value="<%= old.nama_wali || '' %>"></div>
+          <div><label for="kontak_wali">Nomor HP wali</label><input id="kontak_wali" name="kontak_wali" value="<%= old.kontak_wali || '' %>"></div>
+          <div><label for="hubungan_wali">Hubungan wali</label><input id="hubungan_wali" name="hubungan_wali" placeholder="Contoh: Ibu" value="<%= old.hubungan_wali || '' %>"></div>
+        </div>
+        <div class="actions" style="margin-top:22px">
+          <button class="btn">Simpan</button>
+          <a class="btn btn-outline" href="/admin/accounts/pending">Batal</a>
+        </div>
+      </form>
+    </div>
+  </main>
 </div>
-<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

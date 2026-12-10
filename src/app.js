@@ -10,8 +10,11 @@ const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const { csrfProtection } = require('./middleware/csrf');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const roomRoutes = require('./routes/roomRoutes');
 
 const app = express();
+
+app.locals.rupiah = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
 
 // Template engine
 app.set('view engine', 'ejs');
@@ -23,10 +26,10 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-        'script-src': ["'self'", 'https://cdn.jsdelivr.net'],
-        'style-src': ["'self'", 'https://cdn.jsdelivr.net', "'unsafe-inline'"],
+        'style-src': ["'self'", 'https://fonts.googleapis.com', "'unsafe-inline'"],
+        'font-src': ["'self'", 'https://fonts.gstatic.com'],
         'img-src': ["'self'", 'data:'],
-        'upgrade-insecure-requests': null, // agar jalan di http://localhost
+        'upgrade-insecure-requests': null,
       },
     },
   })
@@ -80,6 +83,7 @@ app.get('/health', async (req, res) => {
 app.use(authRoutes);
 app.use(dashboardRoutes);
 app.use(adminRoutes);
+app.use(roomRoutes);
 
 // 404 dan penanganan error (tidak membocorkan detail teknis)
 app.use((req, res) => {

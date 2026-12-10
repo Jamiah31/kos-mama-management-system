@@ -1,0 +1,79 @@
+<%- include('../partials/head', { title: title }) %>
+<% const nilai = (k, d) => (old[k] !== undefined ? old[k] : d); %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Kamar dan Sewa' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Kamar dan sewa</p>
+        <h1>Kamar dan Sewa</h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div style="flex:1 1 560px">
+        <div class="actions" style="margin:0 0 14px">
+          <span class="badge badge-ok"><%= summary.terisi %> terisi</span>
+          <span class="badge badge-warn"><%= summary.kosong %> kosong</span>
+        </div>
+
+        <% if (rooms.length === 0) { %>
+          <div class="card"><p class="muted">Belum ada kamar. Tambahkan lewat formulir di samping.</p></div>
+        <% } %>
+
+        <div class="grid-rooms">
+          <% rooms.forEach(r => { %>
+            <div class="card" style="padding:16px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <b style="font-size:17px"><%= r.kode_kamar %></b>
+                <% if (r.status === 'Terisi') { %><span class="badge badge-ok">Terisi</span>
+                <% } else if (r.status === 'Kosong') { %><span class="badge badge-warn">Kosong</span>
+                <% } else { %><span class="badge">Nonaktif</span><% } %>
+              </div>
+              <p style="font-size:14px;margin-top:10px"><%= rupiah(r.harga_sewa) %> / bulan</p>
+              <p class="muted"><%= r.penghuni ? r.penghuni : 'Belum dihuni' %></p>
+              <div class="actions">
+                <a class="btn btn-outline btn-sm" href="/admin/rooms?edit=<%= r.id %>">Ubah</a>
+                <% if (r.status === 'Kosong') { %>
+                  <form action="/admin/rooms/<%= r.id %>/deactivate" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-danger btn-sm">Nonaktifkan</button>
+                  </form>
+                <% } else if (r.status === 'Nonaktif') { %>
+                  <form action="/admin/rooms/<%= r.id %>/activate" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-sm">Aktifkan</button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="card" style="flex:0 1 340px">
+        <h3 style="font-size:17px"><%= editing ? 'Ubah kamar' : 'Tambah kamar' %></h3>
+        <% if (errors.length) { %>
+          <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+        <% } %>
+        <form action="<%= editing ? '/admin/rooms/' + editing.id : '/admin/rooms' %>" method="POST" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label for="kode_kamar">Kode kamar</label>
+          <input id="kode_kamar" name="kode_kamar" maxlength="20" placeholder="Contoh: A-05"
+                 value="<%= nilai('kode_kamar', editing ? editing.kode_kamar : '') %>" required>
+          <label for="harga_sewa">Harga sewa per bulan (Rp)</label>
+          <input type="number" id="harga_sewa" name="harga_sewa" min="0" step="1000" placeholder="850000"
+                 value="<%= nilai('harga_sewa', editing && editing.harga_sewa != null ? Math.round(editing.harga_sewa) : '') %>" required>
+          <label for="keterangan">Keterangan (opsional)</label>
+          <textarea id="keterangan" name="keterangan" maxlength="500"><%= nilai('keterangan', editing ? (editing.keterangan || '') : '') %></textarea>
+          <div class="actions" style="margin-top:18px">
+            <button class="btn"><%= editing ? 'Simpan perubahan' : 'Tambah kamar' %></button>
+            <% if (editing) { %><a class="btn btn-outline" href="/admin/rooms">Batal</a><% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

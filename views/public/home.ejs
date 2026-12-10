@@ -1,8 +1,13 @@
-<%- include('../partials/header') %>
-<div class="text-center py-5">
-  <h1>Kos Mama</h1>
-  <p class="lead">Kos khusus putri di Padang Utara.</p>
-  <a href="/login" class="btn btn-dark">Masuk</a>
-  <a href="/register" class="btn btn-outline-dark">Daftar Akun</a>
-</div>
-<%- include('../partials/footer') %>
+<%- include('../partials/head', { title: 'Beranda' }) %>
+<main style="max-width:720px;margin:0 auto;padding:96px 32px">
+  <p class="eyebrow">Kos khusus putri · Padang Utara</p>
+  <h1 style="font-size:clamp(32px,5vw,48px);line-height:1.1;margin:14px 0 18px">
+    Tinggal tenang, seperti di <span style="color:#C8742A">rumah sendiri</span>.
+  </h1>
+  <p class="muted" style="font-size:16px;margin-bottom:28px">Kos Mama, Jalan Batang Kapur Nomor 14, Alai Parak Kopi.</p>
+  <div class="actions">
+    <a class="btn" href="/login">Masuk</a>
+    <a class="btn btn-outline" href="/register">Daftar akun</a>
+  </div>
+</main>
+<%- include('../partials/foot') %>

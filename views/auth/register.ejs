@@ -1,49 +1,36 @@
-<%- include('../partials/header') %>
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h4 class="mb-3">Daftar Akun Penghuni</h4>
-        <p class="text-muted small">Setelah mendaftar, akun Anda perlu disetujui Admin sebelum bisa digunakan.</p>
-
-        <% if (errors.length) { %>
-          <div class="alert alert-danger">
-            <% errors.forEach(e => { %><div><%= e.msg %></div><% }) %>
-          </div>
-        <% } %>
-
-        <form action="/register" method="POST" novalidate>
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <div class="mb-3">
-            <label class="form-label" for="nama">Nama lengkap</label>
-            <input type="text" class="form-control" id="nama" name="nama"
-                   value="<%= old.nama || '' %>" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="kontak">Nomor HP</label>
-            <input type="text" class="form-control" id="kontak" name="kontak"
-                   value="<%= old.kontak || '' %>" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="email">Email</label>
-            <input type="email" class="form-control" id="email" name="email"
-                   value="<%= old.email || '' %>" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="password">Kata sandi (minimal 8 karakter)</label>
-            <input type="password" class="form-control" id="password" name="password" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="konfirmasi_password">Ulangi kata sandi</label>
-            <input type="password" class="form-control" id="konfirmasi_password"
-                   name="konfirmasi_password" required>
-          </div>
-          <button class="btn btn-dark w-100">Daftar</button>
-        </form>
-
-        <p class="mt-3 mb-0 small">Sudah punya akun? <a href="/login">Masuk</a></p>
-      </div>
+<%- include('../partials/head', { title: 'Daftar Akun' }) %>
+<div class="auth">
+  <div class="auth-side">
+    <a href="/" style="font:600 22px Poppins,sans-serif">Kos Mama</a>
+    <div>
+      <h1>Daftar sekali, urusan kos jadi <span>lebih tenang</span>.</h1>
+      <p style="margin-top:16px;color:#5A4535">Setelah mendaftar, akun Anda ditinjau Admin. Anda bisa masuk begitu akun disetujui.</p>
+    </div>
+    <p class="muted">Jalan Batang Kapur 14, Padang</p>
+  </div>
+  <div class="auth-form">
+    <div class="box">
+      <h2 style="font-size:26px">Buat akun penghuni</h2>
+      <p class="muted" style="margin:6px 0 16px">Isi data dasar Anda.</p>
+      <% if (errors.length) { %>
+        <div class="alert alert-danger"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+      <% } %>
+      <form action="/register" method="POST" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label for="nama">Nama lengkap</label>
+        <input type="text" id="nama" name="nama" value="<%= old.nama || '' %>" required>
+        <label for="kontak">Nomor HP</label>
+        <input type="text" id="kontak" name="kontak" value="<%= old.kontak || '' %>" required>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="<%= old.email || '' %>" required>
+        <label for="password">Kata sandi (minimal 8 karakter)</label>
+        <input type="password" id="password" name="password" required>
+        <label for="konfirmasi_password">Ulangi kata sandi</label>
+        <input type="password" id="konfirmasi_password" name="konfirmasi_password" required>
+        <button class="btn" style="width:100%;margin-top:24px">Daftar</button>
+      </form>
+      <p class="muted" style="margin-top:16px">Sudah punya akun? <a href="/login" style="color:var(--sage);font-weight:600">Masuk</a></p>
     </div>
   </div>
 </div>
-<%- include('../partials/footer') %>
+<%- include('../partials/foot') %>

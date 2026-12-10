@@ -75,10 +75,20 @@ async function updateStatusIfPending(id, status, alasan) {
   return rowCount > 0;
 }
 
+async function countActiveTenants() {
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS jumlah
+     FROM users u JOIN tenants t ON t.user_id = u.id
+     WHERE u.role = 'penghuni' AND u.status_akun = 'Aktif' AND t.status = 'Aktif'`
+  );
+  return rows[0].jumlah;
+}
+
 module.exports = {
   findByEmail,
   createUserWithTenant,
   listByStatus,
   countByStatus,
   updateStatusIfPending,
+  countActiveTenants,
 };
