@@ -1,0 +1,99 @@
+<%- include('../partials/head') %>
+<% const value = (key, fallback) => (old[key] !== undefined ? old[key] : (fallback || '')); %>
+<% const active = rentals.find(r => r.status === 'Aktif'); %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Penghuni' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow"><a href="/admin/tenants">Penghuni</a> / Detail</p>
+        <h1><%= tenant.nama %></h1>
+      </div>
+      <span class="badge <%= tenant.status === 'Aktif' ? 'badge-ok' : '' %>"><%= tenant.status %></span>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:1 1 440px">
+        <h3 style="font-size:17px">Data penghuni</h3>
+        <p class="muted">Email <b><%= tenant.email %></b> dipakai untuk login dan tidak dapat diubah.</p>
+        <% if (errors.length) { %>
+          <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+        <% } %>
+        <form action="/admin/tenants/<%= tenant.id %>" method="POST" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="grid-2">
+            <div><label for="nama">Nama lengkap</label><input id="nama" name="nama" value="<%= value('nama', tenant.nama) %>" required></div>
+            <div><label for="kontak">Nomor HP</label><input id="kontak" name="kontak" value="<%= value('kontak', tenant.kontak) %>" required></div>
+          </div>
+          <label for="alamat_asal">Alamat asal</label>
+          <input id="alamat_asal" name="alamat_asal" value="<%= value('alamat_asal', tenant.alamat_asal) %>">
+          <h3 style="font-size:15px;margin-top:20px">Wali</h3>
+          <div class="grid-2">
+            <div><label for="nama_wali">Nama wali</label><input id="nama_wali" name="nama_wali" value="<%= value('nama_wali', tenant.nama_wali) %>"></div>
+            <div><label for="kontak_wali">Nomor HP wali</label><input id="kontak_wali" name="kontak_wali" value="<%= value('kontak_wali', tenant.kontak_wali) %>"></div>
+            <div><label for="hubungan_wali">Hubungan</label><input id="hubungan_wali" name="hubungan_wali" placeholder="Contoh: Ibu" value="<%= value('hubungan_wali', tenant.hubungan_wali) %>"></div>
+          </div>
+          <div class="actions" style="margin-top:20px"><button class="btn">Simpan perubahan</button></div>
+        </form>
+      </div>
+
+      <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <h3 style="font-size:17px">Sewa saat ini</h3>
+          <% if (active) { %>
+            <p style="margin-top:10px"><b>Kamar <%= active.kode_kamar %></b></p>
+            <p class="muted"><%= rupiah(active.nominal_sewa) %> per bulan, jatuh tempo tanggal <%= active.hari_jatuh_tempo %></p>
+            <p class="muted">Masuk <%= tanggal(active.tanggal_masuk) %></p>
+            <div class="actions"><a class="btn btn-outline btn-sm" href="/admin/rentals/<%= active.id %>">Detail sewa</a></div>
+          <% } else { %>
+            <p class="muted" style="margin-top:10px">Belum ada sewa aktif.</p>
+            <% if (tenant.status === 'Aktif') { %>
+              <div class="actions"><a class="btn btn-sm" href="/admin/rentals/new">Buat sewa</a></div>
+            <% } %>
+          <% } %>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:17px">Status penghuni</h3>
+          <% if (tenant.status === 'Aktif') { %>
+            <p class="muted" style="margin-top:8px">Penghuni nonaktif tidak bisa login. Sewa aktif harus diakhiri lebih dulu.</p>
+            <form action="/admin/tenants/<%= tenant.id %>/deactivate" method="POST" class="actions">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-danger btn-sm">Nonaktifkan</button>
+            </form>
+          <% } else { %>
+            <p class="muted" style="margin-top:8px">Penghuni ini nonaktif.</p>
+            <form action="/admin/tenants/<%= tenant.id %>/activate" method="POST" class="actions">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-sm">Aktifkan kembali</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:17px;margin-bottom:6px">Riwayat sewa</h3>
+      <% if (rentals.length === 0) { %>
+        <p class="muted">Belum ada riwayat sewa.</p>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Kamar</th><th>Masuk</th><th>Berakhir</th><th>Sewa per bulan</th><th>Status</th></tr>
+            <% rentals.forEach(r => { %>
+              <tr>
+                <td><a href="/admin/rentals/<%= r.id %>"><b><%= r.kode_kamar %></b></a></td>
+                <td><%= tanggal(r.tanggal_masuk) %></td>
+                <td><%= r.tanggal_akhir ? tanggal(r.tanggal_akhir) : '-' %></td>
+                <td><%= rupiah(r.nominal_sewa) %></td>
+                <td><span class="badge <%= r.status === 'Aktif' ? 'badge-ok' : '' %>"><%= r.status %></span></td>
+              </tr>
+            <% }) %>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

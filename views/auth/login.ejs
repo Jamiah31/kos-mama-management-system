@@ -1,10 +1,10 @@
-<%- include('../partials/head', { title: 'Masuk' }) %>
+<%- include('../partials/head') %>
 <div class="auth">
   <div class="auth-side">
-    <a href="/" style="font:600 22px Poppins,sans-serif">Kos Mama</a>
+    <a class="brand-link" href="/"><%- include('../partials/logo') %>Kos Mama</a>
     <div>
       <h1>Semua urusan kos, <span>satu tempat</span>.</h1>
-      <p style="margin-top:16px;color:#5A4535">Tagihan, pembayaran, dan keluhan tercatat rapi.</p>
+      <p class="muted" style="margin-top:16px;font-size:15px">Tagihan, pembayaran, dan keluhan tercatat rapi.</p>
     </div>
     <p class="muted">Jalan Batang Kapur 14, Padang</p>
   </div>
@@ -19,12 +19,12 @@
       <form action="/login" method="POST" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <label for="email">Email</label>
-        <input type="email" id="email" name="email" value="<%= old.email || '' %>" required>
+        <input type="email" id="email" name="email" value="<%= old.email || '' %>" autocomplete="email" required>
         <label for="password">Kata sandi</label>
-        <input type="password" id="password" name="password" required>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
         <button class="btn" style="width:100%;margin-top:24px">Masuk</button>
       </form>
-      <p class="muted" style="margin-top:16px">Belum punya akun? <a href="/register" style="color:var(--sage);font-weight:600">Daftar</a></p>
+      <p class="muted" style="margin-top:16px">Belum punya akun? <a href="/register" class="accent" style="font-weight:600">Daftar</a></p>
     </div>
   </div>
 </div>

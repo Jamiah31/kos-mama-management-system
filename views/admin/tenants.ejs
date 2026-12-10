@@ -1,0 +1,43 @@
+<%- include('../partials/head') %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Penghuni' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Data penghuni</p>
+        <h1>Penghuni</h1>
+      </div>
+      <a class="btn btn-sm" href="/admin/accounts/new">Buat akun penghuni</a>
+    </div>
+
+    <div class="card">
+      <form method="GET" action="/admin/tenants" class="actions" style="margin:0 0 14px" role="search">
+        <input type="search" name="q" value="<%= q %>" placeholder="Cari nama, email, nomor HP, atau kamar" aria-label="Cari penghuni" style="flex:1 1 260px">
+        <button class="btn btn-sm">Cari</button>
+        <% if (q) { %><a class="btn btn-outline btn-sm" href="/admin/tenants">Reset</a><% } %>
+      </form>
+
+      <% if (tenants.length === 0) { %>
+        <p class="muted"><%= q ? 'Tidak ada penghuni yang cocok dengan pencarian.' : 'Belum ada penghuni. Setujui akun pendaftar atau buat akun penghuni.' %></p>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Penghuni</th><th>Kamar</th><th>No. HP</th><th>Wali</th><th>Status</th><th></th></tr>
+            <% tenants.forEach(t => { %>
+              <tr>
+                <td><b><%= t.nama %></b><br><span class="muted"><%= t.email %></span></td>
+                <td><%= t.kode_kamar || '-' %></td>
+                <td><%= t.kontak %></td>
+                <td><%= t.nama_wali ? t.nama_wali + (t.hubungan_wali ? ' (' + t.hubungan_wali + ')' : '') : '-' %></td>
+                <td><span class="badge <%= t.status === 'Aktif' ? 'badge-ok' : '' %>"><%= t.status %></span></td>
+                <td><a class="btn btn-outline btn-sm" href="/admin/tenants/<%= t.id %>">Detail</a></td>
+              </tr>
+            <% }) %>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

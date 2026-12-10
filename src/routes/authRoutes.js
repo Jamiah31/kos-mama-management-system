@@ -1,15 +1,14 @@
-const express = require('express');
-const router = express.Router();
+const router = require('express').Router();
 const authController = require('../controllers/authController');
 const { requireLogin, redirectIfLoggedIn } = require('../middleware/auth');
-const { registerRules, loginRules } = require('../middleware/authValidators');
+const { registerRules, loginRules } = require('../validators/authValidators');
 
 router.get('/login', redirectIfLoggedIn, authController.showLogin);
-router.post('/login', redirectIfLoggedIn, loginRules, authController.postLogin);
+router.post('/login', redirectIfLoggedIn, loginRules, authController.login);
 
 router.get('/register', redirectIfLoggedIn, authController.showRegister);
-router.post('/register', redirectIfLoggedIn, registerRules, authController.postRegister);
+router.post('/register', redirectIfLoggedIn, registerRules, authController.register);
 
-router.post('/logout', requireLogin, authController.postLogout);
+router.post('/logout', requireLogin, authController.logout);
 
 module.exports = router;

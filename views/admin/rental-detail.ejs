@@ -1,0 +1,41 @@
+<%- include('../partials/head') %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Kamar dan Sewa' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow"><a href="/admin/rooms">Kamar dan sewa</a> / Detail sewa</p>
+        <h1>Kamar <%= rental.kode_kamar %></h1>
+      </div>
+      <span class="badge <%= rental.status === 'Aktif' ? 'badge-ok' : '' %>"><%= rental.status %></span>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:1 1 380px">
+        <h3 style="font-size:17px;margin-bottom:6px">Informasi sewa</h3>
+        <table>
+          <tr><th>Penghuni</th><td><a href="/admin/tenants/<%= rental.tenant_id %>"><b><%= rental.penghuni %></b></a></td></tr>
+          <tr><th>Tanggal masuk</th><td><%= tanggal(rental.tanggal_masuk) %></td></tr>
+          <tr><th>Tanggal berakhir</th><td><%= rental.tanggal_akhir ? tanggal(rental.tanggal_akhir) : '-' %></td></tr>
+          <tr><th>Sewa per bulan</th><td><%= rupiah(rental.nominal_sewa) %></td></tr>
+          <tr><th>Jatuh tempo</th><td>Tanggal <%= rental.hari_jatuh_tempo %> setiap bulan</td></tr>
+        </table>
+      </div>
+
+      <% if (rental.status === 'Aktif') { %>
+        <div class="card" style="flex:0 1 340px">
+          <h3 style="font-size:17px">Akhiri sewa</h3>
+          <p class="muted" style="margin-top:6px">Kamar akan kembali Kosong. Tagihan yang belum dibayar tetap tercatat.</p>
+          <form action="/admin/rentals/<%= rental.id %>/end" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label for="tanggal_akhir">Tanggal berakhir</label>
+            <input type="date" id="tanggal_akhir" name="tanggal_akhir" value="<%= today %>" min="<%= rental.tanggal_masuk %>" required>
+            <div class="actions" style="margin-top:18px"><button class="btn btn-danger">Akhiri sewa</button></div>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

@@ -1,79 +1,59 @@
-const { validationResult } = require('express-validator');
 const authService = require('../services/authService');
+const asyncHandler = require('../utils/asyncHandler');
+const { AppError } = require('../utils/errors');
+const { errorsOf } = require('../validators/common');
+const { homePathFor } = require('../utils/navigation');
+const { SESSION_COOKIE } = require('../config/session');
 
-function showLogin(req, res) {
-  res.render('auth/login', { title: 'Masuk', errors: [], old: {} });
-}
+const callback = (fn) => new Promise((resolve, reject) => fn((err) => (err ? reject(err) : resolve())));
 
-function showRegister(req, res) {
-  res.render('auth/register', { title: 'Daftar Akun', errors: [], old: {} });
-}
+const showLogin = (req, res) => res.render('auth/login', { title: 'Masuk', errors: [], old: {} });
+const showRegister = (req, res) => res.render('auth/register', { title: 'Daftar Akun', errors: [], old: {} });
 
-async function postRegister(req, res, next) {
-  const hasil = validationResult(req);
-  const old = { nama: req.body.nama, email: req.body.email, kontak: req.body.kontak };
+const register = asyncHandler(async (req, res) => {
+  const { nama, email, kontak } = req.body;
+  const view = (status, errors) =>
+    res.status(status).render('auth/register', { title: 'Daftar Akun', errors, old: { nama, email, kontak } });
 
-  if (!hasil.isEmpty()) {
-    return res.status(400).render('auth/register', {
-      title: 'Daftar Akun', errors: hasil.array(), old,
-    });
-  }
+  const errors = errorsOf(req);
+  if (errors.length) return view(400, errors);
 
   try {
     await authService.register(req.body);
-    req.session.flash = {
-      type: 'success',
-      text: 'Pendaftaran berhasil. Akun Anda menunggu persetujuan Admin sebelum bisa digunakan.',
-    };
-    res.redirect('/login');
   } catch (err) {
-    if (err.isUserError) {
-      return res.status(400).render('auth/register', {
-        title: 'Daftar Akun', errors: [{ msg: err.message }], old,
-      });
-    }
-    next(err);
+    if (err instanceof AppError) return view(err.status, [{ msg: err.message }]);
+    throw err;
   }
-}
+  req.flash('success', 'Pendaftaran berhasil. Akun Anda menunggu persetujuan Admin sebelum bisa digunakan.');
+  res.redirect('/login');
+});
 
-async function postLogin(req, res, next) {
-  const hasil = validationResult(req);
-  const old = { email: req.body.email };
+const login = asyncHandler(async (req, res) => {
+  const view = (status, errors) =>
+    res.status(status).render('auth/login', { title: 'Masuk', errors, old: { email: req.body.email } });
 
-  if (!hasil.isEmpty()) {
-    return res.status(400).render('auth/login', {
-      title: 'Masuk', errors: hasil.array(), old,
-    });
-  }
+  const errors = errorsOf(req);
+  if (errors.length) return view(400, errors);
 
+  let user;
   try {
-    const user = await authService.login(req.body.email, req.body.password);
-
-    // regenerate: buat ID sesi baru agar aman dari session fixation
-    req.session.regenerate((err) => {
-      if (err) return next(err);
-      req.session.user = user;
-      req.session.save((err2) => {
-        if (err2) return next(err2);
-        res.redirect(user.role === 'admin' ? '/admin/dashboard' : '/tenant/dashboard');
-      });
-    });
+    user = await authService.login(req.body.email, req.body.password);
   } catch (err) {
-    if (err.isUserError) {
-      return res.status(401).render('auth/login', {
-        title: 'Masuk', errors: [{ msg: err.message }], old,
-      });
-    }
-    next(err);
+    if (err instanceof AppError) return view(err.status, [{ msg: err.message }]);
+    throw err;
   }
-}
 
-function postLogout(req, res, next) {
-  req.session.destroy((err) => {
-    if (err) return next(err);
-    res.clearCookie('connect.sid');
-    res.redirect('/login');
-  });
-}
+  // ID sesi baru setelah login mencegah session fixation.
+  await callback((done) => req.session.regenerate(done));
+  req.session.user = user;
+  await callback((done) => req.session.save(done));
+  res.redirect(homePathFor(user.role));
+});
 
-module.exports = { showLogin, showRegister, postRegister, postLogin, postLogout };
+const logout = asyncHandler(async (req, res) => {
+  await callback((done) => req.session.destroy(done));
+  res.clearCookie(SESSION_COOKIE);
+  res.redirect('/login');
+});
+
+module.exports = { showLogin, showRegister, register, login, logout };

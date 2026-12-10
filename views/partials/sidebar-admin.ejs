@@ -1,28 +1,28 @@
+<%# Menu tanpa alamat (null) belum dibuat dan tampil redup. Isi alamatnya saat fiturnya selesai. %>
 <% const menu = [
   ['Dashboard', '/admin/dashboard'],
   ['Konfirmasi Akun', '/admin/accounts/pending'],
-  ['Penghuni', '#'],
+  ['Penghuni', '/admin/tenants'],
   ['Kamar dan Sewa', '/admin/rooms'],
-  ['Tagihan', '#'],
-  ['Pembayaran', '#'],
-  ['Keluhan', '#'],
-  ['Maintenance', '#'],
-  ['Inventaris', '#'],
-  ['Keuangan', '#'],
-  ['Pengumuman', '#'],
-  ['Profil Kos', '#']
+  ['Tagihan', null],
+  ['Pembayaran', null],
+  ['Keluhan', null],
+  ['Maintenance', null],
+  ['Inventaris', null],
+  ['Keuangan', null],
+  ['Pengumuman', null],
+  ['Profil Kos', null]
 ]; %>
 <aside class="sidebar">
-  <div class="brand">Kos Mama</div>
-  <% menu.forEach(m => { %>
-    <a class="nav<%= m[0] === active ? ' active' : '' %>" href="<%= m[1] %>"><%= m[0] %></a>
-  <% }) %>
-  <div class="user">
-    <p><b><%= currentUser.nama %></b></p>
-    <p class="muted">Admin</p>
-    <form action="/logout" method="POST" style="margin-top:12px">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <button class="btn btn-outline btn-sm">Keluar</button>
-    </form>
-  </div>
+  <div class="brand"><%- include('logo') %>Kos Mama</div>
+  <nav aria-label="Menu Admin">
+    <% menu.forEach(([label, href]) => { %>
+      <% if (href) { %>
+        <a class="nav<%= label === active ? ' active' : '' %>" href="<%= href %>"><%= label %></a>
+      <% } else { %>
+        <span class="nav disabled" title="Segera hadir"><%= label %></span>
+      <% } %>
+    <% }) %>
+  </nav>
+  <%- include('user-box') %>
 </aside>

@@ -1,10 +1,10 @@
-<%- include('../partials/head', { title: 'Daftar Akun' }) %>
+<%- include('../partials/head') %>
 <div class="auth">
   <div class="auth-side">
-    <a href="/" style="font:600 22px Poppins,sans-serif">Kos Mama</a>
+    <a class="brand-link" href="/"><%- include('../partials/logo') %>Kos Mama</a>
     <div>
       <h1>Daftar sekali, urusan kos jadi <span>lebih tenang</span>.</h1>
-      <p style="margin-top:16px;color:#5A4535">Setelah mendaftar, akun Anda ditinjau Admin. Anda bisa masuk begitu akun disetujui.</p>
+      <p class="muted" style="margin-top:16px;font-size:15px">Setelah mendaftar, akun Anda ditinjau Admin. Anda bisa masuk begitu akun disetujui.</p>
     </div>
     <p class="muted">Jalan Batang Kapur 14, Padang</p>
   </div>
@@ -18,18 +18,18 @@
       <form action="/register" method="POST" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <label for="nama">Nama lengkap</label>
-        <input type="text" id="nama" name="nama" value="<%= old.nama || '' %>" required>
+        <input type="text" id="nama" name="nama" value="<%= old.nama || '' %>" autocomplete="name" required>
         <label for="kontak">Nomor HP</label>
-        <input type="text" id="kontak" name="kontak" value="<%= old.kontak || '' %>" required>
+        <input type="text" id="kontak" name="kontak" value="<%= old.kontak || '' %>" autocomplete="tel" required>
         <label for="email">Email</label>
-        <input type="email" id="email" name="email" value="<%= old.email || '' %>" required>
+        <input type="email" id="email" name="email" value="<%= old.email || '' %>" autocomplete="email" required>
         <label for="password">Kata sandi (minimal 8 karakter)</label>
-        <input type="password" id="password" name="password" required>
+        <input type="password" id="password" name="password" autocomplete="new-password" required>
         <label for="konfirmasi_password">Ulangi kata sandi</label>
-        <input type="password" id="konfirmasi_password" name="konfirmasi_password" required>
+        <input type="password" id="konfirmasi_password" name="konfirmasi_password" autocomplete="new-password" required>
         <button class="btn" style="width:100%;margin-top:24px">Daftar</button>
       </form>
-      <p class="muted" style="margin-top:16px">Sudah punya akun? <a href="/login" style="color:var(--sage);font-weight:600">Masuk</a></p>
+      <p class="muted" style="margin-top:16px">Sudah punya akun? <a href="/login" class="accent" style="font-weight:600">Masuk</a></p>
     </div>
   </div>
 </div>

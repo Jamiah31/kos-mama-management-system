@@ -1,6 +1,10 @@
+const { ForbiddenError } = require('../utils/errors');
+const { homePathFor } = require('../utils/navigation');
+
+// Pemeriksaan hak akses dilakukan di server, bukan hanya dengan menyembunyikan menu.
 function requireLogin(req, res, next) {
   if (!req.session.user) {
-    req.session.flash = { type: 'warning', text: 'Silakan masuk terlebih dahulu.' };
+    req.flash('warning', 'Silakan masuk terlebih dahulu.');
     return res.redirect('/login');
   }
   next();
@@ -8,21 +12,14 @@ function requireLogin(req, res, next) {
 
 function requireRole(role) {
   return (req, res, next) => {
-    if (req.session.user.role !== role) {
-      return res.status(403).render('error', {
-        title: 'Akses ditolak',
-        message: 'Anda tidak memiliki hak akses ke halaman ini.',
-      });
-    }
+    if (req.session.user.role !== role) return next(new ForbiddenError());
     next();
   };
 }
 
 function redirectIfLoggedIn(req, res, next) {
   const user = req.session.user;
-  if (user) {
-    return res.redirect(user.role === 'admin' ? '/admin/dashboard' : '/tenant/dashboard');
-  }
+  if (user) return res.redirect(homePathFor(user.role));
   next();
 }
 

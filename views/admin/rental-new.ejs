@@ -1,0 +1,62 @@
+<%- include('../partials/head') %>
+<% const value = (key, fallback) => (old[key] !== undefined ? old[key] : (fallback || '')); %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Kamar dan Sewa' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow"><a href="/admin/rooms">Kamar dan sewa</a> / Sewa baru</p>
+        <h1>Buat Sewa Baru</h1>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:640px">
+      <p class="muted">Tagihan pertama dibuat otomatis untuk bulan tanggal masuk, dan kamar menjadi Terisi.</p>
+      <% if (errors.length) { %>
+        <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+      <% } %>
+      <% if (tenants.length === 0 || rooms.length === 0) { %>
+        <div class="alert alert-warning" style="margin-top:12px">
+          <%= tenants.length === 0 ? 'Belum ada penghuni aktif tanpa sewa. Setujui akun pendaftar atau buat akun penghuni dulu.' : 'Tidak ada kamar kosong saat ini.' %>
+        </div>
+      <% } %>
+      <form action="/admin/rentals" method="POST" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label for="tenant_id">Penghuni</label>
+        <select id="tenant_id" name="tenant_id" required>
+          <option value="">Pilih penghuni</option>
+          <% tenants.forEach(t => { %>
+            <option value="<%= t.id %>" <%= String(value('tenant_id')) === String(t.id) ? 'selected' : '' %>><%= t.nama %> (<%= t.kontak %>)</option>
+          <% }) %>
+        </select>
+        <label for="room_id">Kamar kosong</label>
+        <select id="room_id" name="room_id" required data-price-target="nominal_sewa">
+          <option value="">Pilih kamar</option>
+          <% rooms.forEach(r => { %>
+            <option value="<%= r.id %>" data-price="<%= Math.round(r.harga_sewa) %>" <%= String(value('room_id')) === String(r.id) ? 'selected' : '' %>><%= r.kode_kamar %> (<%= rupiah(r.harga_sewa) %>)</option>
+          <% }) %>
+        </select>
+        <div class="grid-2">
+          <div>
+            <label for="tanggal_masuk">Tanggal masuk</label>
+            <input type="date" id="tanggal_masuk" name="tanggal_masuk" value="<%= value('tanggal_masuk') %>" required>
+          </div>
+          <div>
+            <label for="hari_jatuh_tempo">Jatuh tempo tiap tanggal (1 sampai 31)</label>
+            <input type="number" id="hari_jatuh_tempo" name="hari_jatuh_tempo" min="1" max="31" value="<%= value('hari_jatuh_tempo') %>" required>
+          </div>
+        </div>
+        <label for="nominal_sewa">Nominal sewa per bulan (Rp)</label>
+        <input type="number" id="nominal_sewa" name="nominal_sewa" min="0" step="1000" value="<%= value('nominal_sewa') %>" required>
+        <p class="muted" style="margin-top:8px">Jika tanggal 29 sampai 31 tidak ada pada suatu bulan, dipakai hari terakhir bulan itu.</p>
+        <div class="actions" style="margin-top:20px">
+          <button class="btn">Simpan sewa</button>
+          <a class="btn btn-outline" href="/admin/rooms">Batal</a>
+        </div>
+      </form>
+    </div>
+  </main>
+  <script src="/js/rental-form.js"></script>
+</div>
+<%- include('../partials/foot') %>

@@ -1,4 +1,4 @@
-<%- include('../partials/head', { title: 'Dashboard Admin' }) %>
+<%- include('../partials/head') %>
 <div class="app">
   <%- include('../partials/sidebar-admin', { active: 'Dashboard' }) %>
   <main class="main">
@@ -12,15 +12,15 @@
     <div class="stats">
       <div class="card stat">
         <p class="muted">Kamar terisi</p>
-        <p class="num"><%= summary.terisi %> <span class="muted">/ <%= summary.total %></span></p>
+        <p class="num"><%= summary.rooms.terisi %> <span class="muted">/ <%= summary.rooms.total %></span></p>
       </div>
       <div class="card stat">
         <p class="muted">Penghuni aktif</p>
-        <p class="num"><%= tenants %></p>
+        <p class="num"><%= summary.tenants %></p>
       </div>
       <a class="card stat" href="/admin/accounts/pending">
         <p class="muted">Akun menunggu konfirmasi</p>
-        <p class="num"><%= pending %></p>
+        <p class="num"><%= summary.pending %></p>
       </a>
     </div>
     <p class="muted" style="margin-top:24px">Ringkasan tagihan, keluhan, dan keuangan menyusul seiring fitur dibuat.</p>

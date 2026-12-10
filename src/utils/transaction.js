@@ -1,0 +1,20 @@
+// Menjalankan beberapa query dalam satu transaksi: semua berhasil atau semua dibatalkan.
+// Contoh: await withTransaction(async (client) => { await client.query(...); });
+const pool = require('../config/db');
+
+async function withTransaction(work) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { withTransaction };

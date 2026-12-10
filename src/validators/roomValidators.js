@@ -1,6 +1,5 @@
-const { body, param } = require('express-validator');
-
-const idParam = param('id').isInt({ min: 1 });
+const { body } = require('express-validator');
+const { idParam } = require('./common');
 
 const roomRules = [
   body('kode_kamar').trim().notEmpty().withMessage('Kode kamar wajib diisi.')

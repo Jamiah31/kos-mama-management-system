@@ -1,4 +1,4 @@
-<%- include('../partials/head', { title: 'Konfirmasi Akun' }) %>
+<%- include('../partials/head') %>
 <div class="app">
   <%- include('../partials/sidebar-admin', { active: 'Konfirmasi Akun' }) %>
   <main class="main">
@@ -22,11 +22,11 @@
               <tr>
                 <td><b><%= a.nama %></b><br><span class="muted"><%= a.email %></span></td>
                 <td><%= a.kontak %></td>
-                <td><%= new Date(a.created_at).toLocaleDateString('id-ID') %></td>
+                <td><%= tanggal(a.created_at) %></td>
                 <td>
-                  <form method="POST" style="display:flex;gap:8px;align-items:center;min-width:360px">
+                  <form method="POST" style="display:flex;gap:8px;align-items:center;min-width:380px">
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <input type="text" name="alasan" placeholder="Alasan penolakan (opsional)" maxlength="255" style="min-height:36px">
+                    <input type="text" name="alasan" placeholder="Alasan penolakan (opsional)" maxlength="255" style="min-height:36px" aria-label="Alasan penolakan">
                     <button formaction="/admin/accounts/<%= a.id %>/approve" class="btn btn-sm">Setujui</button>
                     <button formaction="/admin/accounts/<%= a.id %>/reject" class="btn btn-outline btn-sm">Tolak</button>
                   </form>
