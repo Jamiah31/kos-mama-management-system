@@ -1,0 +1,98 @@
+<%- include('../partials/head') %>
+<% const value = (key, fallback) => (old[key] !== undefined ? old[key] : (fallback || '')); %>
+<% const locType = value('lokasi_tipe', activeRental ? 'kamar' : 'umum'); %>
+<div class="app">
+  <%- include('../partials/sidebar-tenant', { active: 'Keluhan Saya' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Portal penghuni</p>
+        <h1>Keluhan Saya</h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:2 1 520px;min-width:0">
+        <h2 style="font-size:17px;margin-bottom:10px">Daftar keluhan</h2>
+        <% if (complaints.length === 0) { %>
+          <p class="muted">Anda belum pernah mengajukan keluhan.</p>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <tr><th>Tanggal</th><th>Keluhan</th><th>Lokasi</th><th>Status</th><th>Foto</th></tr>
+              <% complaints.forEach(c => { %>
+                <tr>
+                  <td><%= tanggal(c.tanggal) %></td>
+                  <td>
+                    <b><%= c.judul %></b>
+                    <span class="cell-sub"><%= c.kategori %> &middot; <%= c.deskripsi %></span>
+                    <% if (c.catatan_tindak_lanjut) { %>
+                      <span class="cell-sub" style="color:var(--dark);margin-top:4px">Tindak lanjut: <%= c.catatan_tindak_lanjut %></span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <%= c.kode_kamar ? 'Kamar ' + c.kode_kamar : 'Area umum' %>
+                    <% if (c.lokasi_detail) { %><span class="cell-sub"><%= c.lokasi_detail %></span><% } %>
+                  </td>
+                  <td>
+                    <span class="badge <%= c.status === 'Selesai' ? 'badge-ok' : (c.status === 'Diproses' ? 'badge-warn' : '') %>"><%= c.status %></span>
+                  </td>
+                  <td>
+                    <% if (c.foto) { %>
+                      <a href="/tenant/complaints/<%= c.id %>/photo" target="_blank" rel="noopener"><b>Lihat</b></a>
+                    <% } else { %>-<% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card" style="flex:1 1 320px">
+        <h2 style="font-size:17px">Ajukan keluhan</h2>
+        <% if (errors.length) { %>
+          <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+        <% } %>
+        <form action="/tenant/complaints?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label for="judul">Judul keluhan</label>
+          <input id="judul" name="judul" maxlength="150" placeholder="Contoh: Keran air bocor" value="<%= value('judul') %>" required>
+
+          <label for="kategori">Kategori</label>
+          <select id="kategori" name="kategori" required>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>" <%= value('kategori') === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+
+          <label id="lokasi-label">Lokasi</label>
+          <div class="choice" role="radiogroup" aria-labelledby="lokasi-label">
+            <% if (activeRental) { %>
+              <label><input type="radio" name="lokasi_tipe" value="kamar" <%= locType === 'kamar' ? 'checked' : '' %>><span>Kamar <%= activeRental.kode_kamar %></span></label>
+            <% } %>
+            <label><input type="radio" name="lokasi_tipe" value="umum" <%= locType === 'umum' ? 'checked' : '' %>><span>Area umum</span></label>
+          </div>
+
+          <label for="lokasi_detail">Detail lokasi (opsional)</label>
+          <input id="lokasi_detail" name="lokasi_detail" maxlength="150" placeholder="Contoh: Kamar mandi dalam / Dapur lantai 1" value="<%= value('lokasi_detail') %>">
+
+          <label for="deskripsi">Deskripsi</label>
+          <textarea id="deskripsi" name="deskripsi" maxlength="2000" placeholder="Jelaskan kendala yang dialami" required><%= value('deskripsi') %></textarea>
+
+          <label for="foto">Foto pendukung (opsional)</label>
+          <div class="file-box">
+            <input type="file" id="foto" name="foto" accept="image/jpeg,image/png">
+            <small>JPG atau PNG &middot; maksimal 2 MB</small>
+          </div>
+
+          <div class="actions" style="margin-top:18px">
+            <button class="btn" style="width:100%">Kirim keluhan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

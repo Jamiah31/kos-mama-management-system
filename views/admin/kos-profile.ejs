@@ -1,0 +1,60 @@
+<%- include('../partials/head') %>
+<% const value = (key) => (old[key] !== undefined ? old[key] : (profile[key] || '')); %>
+<% const bank = value('nama_bank') || '[NAMA BANK]'; const rek = value('no_rekening') || '[NO. REKENING]'; const an = value('atas_nama_rekening') || '[NAMA PEMILIK]'; %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Profil Kos' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Pengaturan</p>
+        <h1>Profil Kos dan Rekening</h1>
+      </div>
+    </div>
+
+    <% if (errors.length) { %>
+      <div class="alert alert-danger"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+    <% } %>
+
+    <form action="/admin/profile" method="POST" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="row">
+        <div class="card" style="flex:2 1 460px">
+          <h3 style="font-size:17px">Profil kos</h3>
+          <p class="muted">Menjadi sumber halaman publik.</p>
+          <label for="nama_kos">Nama kos</label>
+          <input id="nama_kos" name="nama_kos" value="<%= value('nama_kos') %>" required>
+          <label for="alamat">Alamat</label>
+          <input id="alamat" name="alamat" value="<%= value('alamat') %>">
+          <label for="deskripsi">Deskripsi singkat</label>
+          <textarea id="deskripsi" name="deskripsi" placeholder="Teks promosi singkat"><%= value('deskripsi') %></textarea>
+          <label for="fasilitas_umum">Fasilitas umum</label>
+          <textarea id="fasilitas_umum" name="fasilitas_umum" placeholder="Pisahkan dengan koma. Contoh: Wi-Fi, Air PAM, Dapur bersama"><%= value('fasilitas_umum') %></textarea>
+          <label for="kontak_wa">Kontak WhatsApp</label>
+          <input id="kontak_wa" name="kontak_wa" inputmode="tel" placeholder="08xx xxxx xxxx" value="<%= value('kontak_wa') %>">
+        </div>
+
+        <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <h3 style="font-size:17px">Rekening pemilik</h3>
+            <p class="muted">Tampil di tagihan penghuni.</p>
+            <label for="nama_bank">Nama bank</label>
+            <input id="nama_bank" name="nama_bank" value="<%= value('nama_bank') %>">
+            <label for="no_rekening">Nomor rekening</label>
+            <input id="no_rekening" name="no_rekening" inputmode="numeric" value="<%= value('no_rekening') %>">
+            <label for="atas_nama_rekening">Atas nama</label>
+            <input id="atas_nama_rekening" name="atas_nama_rekening" value="<%= value('atas_nama_rekening') %>">
+          </div>
+          <div class="card" style="background:var(--soft)">
+            <p class="eyebrow" style="font-size:11px">Tampilan di tagihan penghuni</p>
+            <p style="margin-top:8px"><%= bank %></p>
+            <p style="font:600 20px Poppins,sans-serif"><%= rek %></p>
+            <p class="muted">a.n. <%= an %></p>
+          </div>
+          <button class="btn">Simpan perubahan</button>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+<%- include('../partials/foot') %>

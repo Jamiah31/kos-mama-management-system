@@ -33,6 +33,10 @@ function createApp() {
   app.use(express.urlencoded({ extended: true }));
   app.use(express.json());
   app.use(express.static(path.join(env.rootDir, 'public')));
+  // Pustaka animasi dilayani dari node_modules (hanya folder dist), tanpa CDN.
+  [['gsap', 'gsap/dist'], ['lenis', 'lenis/dist'], ['motion', 'motion/dist']].forEach(([name, dir]) =>
+    app.use(`/vendor/${name}`, express.static(path.join(env.rootDir, 'node_modules', dir)))
+  );
 
   app.use(buildSession());
   app.use(flash);

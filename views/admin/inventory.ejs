@@ -1,0 +1,152 @@
+<%- include('../partials/head') %>
+<% const value = (key, fallback) => (old[key] !== undefined ? old[key] : (fallback !== undefined && fallback !== null ? fallback : '')); %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Inventaris' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Fasilitas &amp; barang kos</p>
+        <h1>Inventaris</h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <form method="GET" action="/admin/inventory" class="actions" style="margin:0 0 14px" role="search">
+            <input type="search" name="q" value="<%= q %>" placeholder="Cari nama barang, kategori, lokasi, atau kamar" aria-label="Cari inventaris" style="flex:1 1 220px">
+            <select name="kondisi" aria-label="Filter kondisi" style="width:auto;min-width:160px">
+              <option value="">Semua kondisi</option>
+              <% conditions.forEach(c => { %>
+                <option value="<%= c %>" <%= kondisi === c ? 'selected' : '' %>><%= c %></option>
+              <% }) %>
+            </select>
+            <button class="btn btn-sm">Filter</button>
+            <% if (q || kondisi) { %><a class="btn btn-outline btn-sm" href="/admin/inventory">Reset</a><% } %>
+          </form>
+
+          <% if (items.length === 0) { %>
+            <p class="muted">Belum ada data inventaris yang cocok.</p>
+          <% } else { %>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Item</th><th>Penempatan</th><th>Jumlah</th><th>Kondisi</th><th></th></tr>
+                <% items.forEach(item => { %>
+                  <tr class="<%= (editing && Number(editing.id) === Number(item.id)) || (historyTarget && Number(historyTarget.item.id) === Number(item.id)) ? 'selected' : '' %>">
+                    <td>
+                      <b><%= item.nama_item %></b>
+                      <% if (item.kategori) { %><span class="cell-sub"><%= item.kategori %></span><% } %>
+                    </td>
+                    <td>
+                      <%= item.kode_kamar ? 'Kamar ' + item.kode_kamar : 'Area umum' %>
+                      <% if (item.lokasi) { %><span class="cell-sub"><%= item.lokasi %></span><% } %>
+                    </td>
+                    <td><%= item.jumlah %></td>
+                    <td>
+                      <span class="badge <%= item.kondisi === 'Baik' ? 'badge-ok' : (item.kondisi === 'Perlu Diganti' || item.kondisi === 'Rusak Berat' ? 'badge-late' : 'badge-warn') %>"><%= item.kondisi %></span>
+                    </td>
+                    <td>
+                      <div class="actions" style="margin:0">
+                        <a class="btn btn-outline btn-sm" href="/admin/inventory?edit=<%= item.id %>">Ubah</a>
+                        <a class="btn-link" href="/admin/inventory?riwayat=<%= item.id %>">Riwayat</a>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+        <% if (historyTarget) { %>
+          <div class="card">
+            <div class="toolbar">
+              <h2 style="font-size:17px">Riwayat perbaikan: <%= historyTarget.item.nama_item %></h2>
+              <a class="btn-link" href="/admin/inventory">Tutup</a>
+            </div>
+            <% if (historyTarget.history.length === 0) { %>
+              <p class="muted">Belum ada riwayat perbaikan untuk item ini.</p>
+            <% } else { %>
+              <div class="table-wrap">
+                <table>
+                  <tr><th>Tanggal lapor</th><th>Pekerjaan</th><th>Penanggung jawab</th><th>Biaya</th><th>Status</th></tr>
+                  <% historyTarget.history.forEach(h => { %>
+                    <tr>
+                      <td><%= tanggal(h.tanggal_lapor) %></td>
+                      <td><a href="/admin/maintenance?pilih=<%= h.id %>"><b><%= h.judul %></b></a></td>
+                      <td><%= h.penanggung_jawab || '-' %></td>
+                      <td><%= h.biaya != null ? rupiah(h.biaya) : '-' %></td>
+                      <td><span class="badge <%= h.status === 'Selesai' ? 'badge-ok' : 'badge-warn' %>"><%= h.status %></span></td>
+                    </tr>
+                  <% }) %>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card" style="flex:1 1 320px">
+        <h2 style="font-size:17px"><%= editing ? 'Ubah item inventaris' : 'Tambah item inventaris' %></h2>
+        <% if (errors.length) { %>
+          <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+        <% } %>
+        <form action="<%= editing ? '/admin/inventory/' + editing.id : '/admin/inventory' %>" method="POST" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label for="nama_item">Nama barang / fasilitas</label>
+          <input id="nama_item" name="nama_item" maxlength="100" value="<%= value('nama_item', editing && editing.nama_item) %>" required>
+
+          <div class="grid-2">
+            <div>
+              <label for="kategori">Kategori (opsional)</label>
+              <input id="kategori" name="kategori" maxlength="50" placeholder="Contoh: Elektronik" value="<%= value('kategori', editing && editing.kategori) %>">
+            </div>
+            <div>
+              <label for="jumlah">Jumlah</label>
+              <input type="number" id="jumlah" name="jumlah" min="0" value="<%= value('jumlah', editing && editing.jumlah != null ? editing.jumlah : 1) %>" required>
+            </div>
+          </div>
+
+          <label for="room_id">Kamar penempatan (opsional)</label>
+          <select id="room_id" name="room_id">
+            <option value="">Area umum / tidak spesifik kamar</option>
+            <% rooms.forEach(r => { %>
+              <option value="<%= r.id %>" <%= String(value('room_id', editing && editing.room_id)) === String(r.id) ? 'selected' : '' %>>Kamar <%= r.kode_kamar %></option>
+            <% }) %>
+          </select>
+
+          <label for="lokasi">Keterangan lokasi (opsional)</label>
+          <input id="lokasi" name="lokasi" maxlength="100" placeholder="Contoh: Dapur umum / Teras" value="<%= value('lokasi', editing && editing.lokasi) %>">
+
+          <label for="kondisi">Kondisi</label>
+          <select id="kondisi" name="kondisi" required>
+            <% conditions.forEach(c => { %>
+              <option value="<%= c %>" <%= value('kondisi', editing && editing.kondisi ? editing.kondisi : 'Baik') === c ? 'selected' : '' %>><%= c %></option>
+            <% }) %>
+          </select>
+
+          <div class="grid-2">
+            <div>
+              <label for="tanggal_beli">Tanggal beli (opsional)</label>
+              <input type="date" id="tanggal_beli" name="tanggal_beli" value="<%= value('tanggal_beli', editing && editing.tanggal_beli) %>">
+            </div>
+            <div>
+              <label for="harga">Harga satuan (Rp, opsional)</label>
+              <input type="number" id="harga" name="harga" min="0" step="1000" value="<%= value('harga', editing && editing.harga != null ? Math.round(editing.harga) : '') %>">
+            </div>
+          </div>
+
+          <label for="catatan">Catatan perubahan / penggantian</label>
+          <textarea id="catatan" name="catatan" maxlength="1000"><%= value('catatan', editing && editing.catatan) %></textarea>
+
+          <div class="actions" style="margin-top:18px">
+            <button class="btn"><%= editing ? 'Simpan perubahan' : 'Tambah inventaris' %></button>
+            <% if (editing) { %><a class="btn btn-outline" href="/admin/inventory">Batal</a><% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

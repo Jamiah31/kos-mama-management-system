@@ -153,8 +153,27 @@ describe('Penghuni', () => {
       nama: 'Nama Baru', kontak: '0899999999', alamat_asal: 'Bukittinggi',
       nama_wali: 'Ibu Ratna', kontak_wali: '0811111111', hubungan_wali: 'Ibu',
     });
+    await tenantService.updateProfile(tenant.id, {
+      nama: 'Nama Baru', email: tenant.email, kontak: '0899999999', alamat_asal: 'Bukittinggi',
+      nama_wali: 'Ibu Ratna', kontak_wali: '0811111111', hubungan_wali: 'Ibu',
+    });
     const { tenant: detail } = await tenantService.getDetail(tenant.id);
     expect(detail).toMatchObject({ nama: 'Nama Baru', nama_wali: 'Ibu Ratna', hubungan_wali: 'Ibu', alamat_asal: 'Bukittinggi' });
+  });
+
+    test('Admin dapat mengubah email: huruf kecil, harus unik, dan login memakai email baru', async () => {
+    const hash = await bcrypt.hash('PasswordUji1', 4);
+    const a = await createTenant({ passwordHash: hash });
+    const b = await createTenant();
+    const base = { nama: 'Nama', kontak: '0812345678' };
+
+    await tenantService.updateProfile(a.id, { ...base, email: 'Baru.Email@Kos.COM' });
+    expect((await tenantService.getDetail(a.id)).tenant.email).toBe('baru.email@kos.com');
+    await expect(authService.login('baru.email@kos.com', 'PasswordUji1')).resolves.toMatchObject({ role: 'penghuni' });
+    await expect(authService.login(a.email, 'PasswordUji1')).rejects.toThrow();
+
+    await expect(tenantService.updateProfile(b.id, { ...base, email: 'baru.email@kos.com' }))
+      .rejects.toMatchObject({ status: 409, message: 'Email sudah dipakai akun lain.' });
   });
 
   test('pencarian berdasarkan nama, nomor HP, dan kode kamar; pendaftar belum disetujui tidak muncul', async () => {

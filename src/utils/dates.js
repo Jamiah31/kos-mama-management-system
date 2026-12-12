@@ -42,6 +42,44 @@ function isOverdue(dueDate, now = new Date()) {
   return String(dueDate).slice(0, 10) < todayISO(now);
 }
 
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus',
+  'September', 'Oktober', 'November', 'Desember'];
+
+// Contoh: periodLabel(12, 2026) => 'Desember 2026'
+function periodLabel(bulan, tahun) {
+  return `${MONTHS[Number(bulan) - 1] || '?'} ${tahun}`;
+}
+
+// Periode berjalan menurut WIB.
+function currentPeriod(now = new Date()) {
+  return periodOf(todayISO(now));
+}
+
+// Membaca 'YYYY-MM' (isi input type=month). Mengembalikan null jika tidak valid.
+function parsePeriodInput(text) {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(text || ''));
+  if (!match) return null;
+  const tahun = Number(match[1]);
+  if (tahun < 2000 || tahun > 2100) return null;
+  return { tahun, bulan: Number(match[2]) };
+}
+
+const periodInput = ({ tahun, bulan }) => `${tahun}-${pad(bulan)}`;
+
+// Tanggal awal dan akhir sebuah bulan (ISO), termasuk kedua ujungnya.
+function monthRange(tahun, bulan) {
+  return { from: `${tahun}-${pad(bulan)}-01`, to: `${tahun}-${pad(bulan)}-${pad(daysInMonth(tahun, bulan))}` };
+}
+
+// Sapaan menurut jam di WIB: pagi, siang, sore, atau malam.
+function greeting(now = new Date()) {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: TIMEZONE, hour: '2-digit', hour12: false }).format(now)) % 24;
+  if (hour < 11) return 'pagi';
+  if (hour < 15) return 'siang';
+  if (hour < 18) return 'sore';
+  return 'malam';
+}
+
 function parseDate(value) {
   if (value instanceof Date) return value;
   const text = String(value);
@@ -57,4 +95,7 @@ function formatDate(value) {
   return parseDate(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-module.exports = { todayISO, daysInMonth, dueDateFor, periodOf, firstBillDueDate, isOverdue, formatDate };
+module.exports = {
+  todayISO, daysInMonth, dueDateFor, periodOf, firstBillDueDate, isOverdue, formatDate,
+  periodLabel, currentPeriod, parsePeriodInput, periodInput, monthRange, greeting,
+};

@@ -1,0 +1,48 @@
+<%- include('../partials/head') %>
+<div class="app">
+  <%- include('../partials/sidebar-tenant', { active: 'Riwayat Pembayaran' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Portal penghuni</p>
+        <h1>Riwayat Pembayaran</h1>
+      </div>
+    </div>
+
+    <div class="card">
+      <% if (payments.length === 0) { %>
+        <p class="muted">Belum ada riwayat pembayaran yang tercatat.</p>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Tanggal bayar</th><th>Periode</th><th>Kamar</th><th>Nominal</th><th>Metode</th><th>Bukti</th><th>Status</th></tr>
+            <% payments.forEach(p => { %>
+              <tr>
+                <td><%= tanggal(p.tanggal_pembayaran) %></td>
+                <td><%= String(p.periode_bulan).padStart(2, '0') %>/<%= p.periode_tahun %></td>
+                <td>Kamar <%= p.kode_kamar %></td>
+                <td><%= rupiah(p.nominal) %></td>
+                <td><%= p.metode %></td>
+                <td>
+                  <% if (p.bukti_pembayaran) { %>
+                    <a href="/tenant/payments/<%= p.id %>/proof" target="_blank" rel="noopener"><b>Lihat bukti</b></a>
+                  <% } else { %>
+                    -
+                  <% } %>
+                </td>
+                <td>
+                  <span class="badge <%= p.status === 'Valid' ? 'badge-ok' : 'badge-late' %>"><%= p.status %></span>
+                  <% if (p.status === 'Dibatalkan' && p.alasan_pembatalan) { %>
+                    <span class="cell-sub">Alasan: <%= p.alasan_pembatalan %></span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

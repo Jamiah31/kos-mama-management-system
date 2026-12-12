@@ -10,7 +10,15 @@ function csrfProtection(req, res, next) {
 
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
 
-  const sent = Buffer.from(String((req.body && req.body._csrf) || req.get('x-csrf-token') || ''));
+  const isMultipart = typeof req.is === 'function' && req.is('multipart/form-data');
+  const sent = Buffer.from(
+    String(
+      (req.body && req.body._csrf) ||
+        req.get('x-csrf-token') ||
+        (isMultipart && req.query && req.query._csrf) ||
+        ''
+    )
+  );
   const expected = Buffer.from(req.session.csrfToken);
 
   if (sent.length !== expected.length || !crypto.timingSafeEqual(sent, expected)) {

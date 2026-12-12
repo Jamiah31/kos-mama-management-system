@@ -5,6 +5,8 @@ const updateTenantRules = [
   idParam,
   body('nama').trim().notEmpty().withMessage('Nama wajib diisi.')
     .isLength({ max: 100 }).withMessage('Nama maksimal 100 karakter.'),
+  body('email').trim().isEmail().withMessage('Format email tidak valid.')
+    .isLength({ max: 150 }).withMessage('Email maksimal 150 karakter.'),
   body('kontak').trim().matches(PHONE_PATTERN).withMessage(PHONE_MESSAGE),
   body('alamat_asal').optional({ checkFalsy: true }).trim().isLength({ max: 500 }).withMessage('Alamat maksimal 500 karakter.'),
   body('nama_wali').optional({ checkFalsy: true }).trim().isLength({ max: 100 }).withMessage('Nama wali maksimal 100 karakter.'),

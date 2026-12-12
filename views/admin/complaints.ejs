@@ -1,0 +1,92 @@
+<%- include('../partials/head') %>
+<% const filters = [['semua', 'Semua'], ['baru', 'Baru'], ['diproses', 'Diproses'], ['selesai', 'Selesai']]; %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Keluhan' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Operasional kos</p>
+        <h1>Keluhan Penghuni</h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:2 1 560px;min-width:0">
+        <div class="toolbar">
+          <div class="chips" role="group" aria-label="Filter status keluhan">
+            <% filters.forEach(([key, label]) => { %>
+              <a class="chip<%= filter === key ? ' active' : '' %>" href="/admin/complaints?status=<%= key %>"><%= label %></a>
+            <% }) %>
+          </div>
+        </div>
+
+        <% if (complaints.length === 0) { %>
+          <p class="muted">Tidak ada keluhan untuk filter ini.</p>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <tr><th>Tanggal</th><th>Penghuni &amp; Lokasi</th><th>Keluhan</th><th>Foto</th><th>Status</th><th></th></tr>
+              <% complaints.forEach(c => { %>
+                <tr class="<%= selected && Number(selected.id) === Number(c.id) ? 'selected' : '' %>">
+                  <td><%= tanggal(c.tanggal) %></td>
+                  <td>
+                    <b><%= c.penghuni %></b>
+                    <span class="cell-sub"><%= c.kode_kamar ? 'Kamar ' + c.kode_kamar : 'Area umum' %><%= c.lokasi_detail ? ' · ' + c.lokasi_detail : '' %></span>
+                  </td>
+                  <td><b><%= c.judul %></b><span class="cell-sub"><%= c.kategori %></span></td>
+                  <td>
+                    <% if (c.foto) { %>
+                      <a href="/admin/complaints/<%= c.id %>/photo" target="_blank" rel="noopener"><b>Lihat</b></a>
+                    <% } else { %>-<% } %>
+                  </td>
+                  <td>
+                    <span class="badge <%= c.status === 'Selesai' ? 'badge-ok' : (c.status === 'Diproses' ? 'badge-warn' : '') %>"><%= c.status %></span>
+                  </td>
+                  <td><a class="btn btn-outline btn-sm" href="/admin/complaints?status=<%= filter %>&pilih=<%= c.id %>">Tindak lanjut</a></td>
+                </tr>
+              <% }) %>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card" style="flex:1 1 320px">
+        <% if (!selected) { %>
+          <h2 style="font-size:17px">Detail &amp; tindak lanjut</h2>
+          <p class="muted" style="margin-top:8px">Pilih salah satu keluhan pada daftar untuk melihat detail, foto, dan memperbarui status tindak lanjutnya.</p>
+        <% } else { %>
+          <h2 style="font-size:17px"><%= selected.judul %></h2>
+          <p class="muted" style="margin-top:4px"><%= selected.penghuni %> &middot; <%= selected.kode_kamar ? 'Kamar ' + selected.kode_kamar : 'Area umum' %> &middot; <%= tanggal(selected.tanggal) %></p>
+          <p style="margin-top:12px"><%= selected.deskripsi %></p>
+          <% if (selected.lokasi_detail) { %>
+            <p class="muted" style="margin-top:6px">Detail lokasi: <%= selected.lokasi_detail %></p>
+          <% } %>
+          <% if (selected.foto) { %>
+            <div class="actions"><a class="btn btn-outline btn-sm" href="/admin/complaints/<%= selected.id %>/photo" target="_blank" rel="noopener">Buka foto lampiran</a></div>
+          <% } %>
+
+          <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+          <form action="/admin/complaints/<%= selected.id %>" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label for="status">Status keluhan</label>
+            <select id="status" name="status" required>
+              <% statuses.forEach(s => { %>
+                <option value="<%= s %>" <%= selected.status === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+
+            <label for="catatan_tindak_lanjut">Catatan tindak lanjut</label>
+            <textarea id="catatan_tindak_lanjut" name="catatan_tindak_lanjut" maxlength="1000" placeholder="Contoh: Tukang dijadwalkan besok pagi"><%= selected.catatan_tindak_lanjut || '' %></textarea>
+
+            <div class="actions" style="margin-top:16px">
+              <button class="btn">Simpan status</button>
+              <a class="btn btn-outline" href="/admin/maintenance?dari_keluhan=<%= selected.id %>">Buat maintenance</a>
+            </div>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

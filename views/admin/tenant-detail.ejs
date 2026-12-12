@@ -16,7 +16,7 @@
     <div class="row">
       <div class="card" style="flex:1 1 440px">
         <h3 style="font-size:17px">Data penghuni</h3>
-        <p class="muted">Email <b><%= tenant.email %></b> dipakai untuk login dan tidak dapat diubah.</p>
+        <p class="muted">Email dipakai untuk login. Penghuni mengajukan perubahan email kepada pengelola, lalu Admin mengubahnya di sini.</p>
         <% if (errors.length) { %>
           <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
         <% } %>
@@ -24,6 +24,7 @@
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="grid-2">
             <div><label for="nama">Nama lengkap</label><input id="nama" name="nama" value="<%= value('nama', tenant.nama) %>" required></div>
+            <div><label for="email">Email (untuk login)</label><input id="email" name="email" type="email" value="<%= value('email', tenant.email) %>" required></div>
             <div><label for="kontak">Nomor HP</label><input id="kontak" name="kontak" value="<%= value('kontak', tenant.kontak) %>" required></div>
           </div>
           <label for="alamat_asal">Alamat asal</label>

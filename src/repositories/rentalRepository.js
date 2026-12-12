@@ -35,7 +35,7 @@ async function findByIdForUpdate(id, db) {
 
 async function listByTenant(tenantId) {
   const { rows } = await pool.query(
-    `SELECT rr.id, rr.tanggal_masuk, rr.tanggal_akhir, rr.nominal_sewa, rr.hari_jatuh_tempo, rr.status, r.kode_kamar
+    `SELECT rr.id, rr.room_id, rr.tanggal_masuk, rr.tanggal_akhir, rr.nominal_sewa, rr.hari_jatuh_tempo, rr.status, r.kode_kamar
      FROM rental_records rr JOIN rooms r ON r.id = rr.room_id
      WHERE rr.tenant_id = $1 ORDER BY rr.tanggal_masuk DESC, rr.id DESC`,
     [tenantId]

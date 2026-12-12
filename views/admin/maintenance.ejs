@@ -1,0 +1,144 @@
+<%- include('../partials/head') %>
+<% const value = (key, fallback) => (old[key] !== undefined ? old[key] : (fallback !== undefined && fallback !== null ? fallback : '')); %>
+<% const filters = [['semua', 'Semua'], ['direncanakan', 'Direncanakan'], ['dikerjakan', 'Dikerjakan'], ['selesai', 'Selesai']]; %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Maintenance' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Pemeliharaan &amp; perbaikan</p>
+        <h1>Maintenance</h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:2 1 560px;min-width:0">
+        <div class="toolbar">
+          <div class="chips" role="group" aria-label="Filter status maintenance">
+            <% filters.forEach(([key, label]) => { %>
+              <a class="chip<%= filter === key ? ' active' : '' %>" href="/admin/maintenance?status=<%= key %>"><%= label %></a>
+            <% }) %>
+          </div>
+        </div>
+
+        <% if (items.length === 0) { %>
+          <p class="muted">Belum ada catatan maintenance untuk filter ini.</p>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <tr><th>Tanggal lapor</th><th>Pekerjaan &amp; Relasi</th><th>Penanggung jawab</th><th>Biaya</th><th>Status</th><th></th></tr>
+              <% items.forEach(m => { %>
+                <tr class="<%= editing && Number(editing.id) === Number(m.id) ? 'selected' : '' %>">
+                  <td>
+                    <%= tanggal(m.tanggal_lapor) %>
+                    <% if (m.tanggal_selesai) { %><span class="cell-sub">Selesai: <%= tanggal(m.tanggal_selesai) %></span><% } %>
+                  </td>
+                  <td>
+                    <b><%= m.judul %></b>
+                    <span class="cell-sub">
+                      <%= m.kode_kamar ? 'Kamar ' + m.kode_kamar : 'Area umum' %>
+                      <% if (m.inventaris_nama) { %> &middot; <%= m.inventaris_nama %><% } %>
+                      <% if (m.keluhan_judul) { %> &middot; Keluhan: <%= m.keluhan_judul %><% } %>
+                    </span>
+                  </td>
+                  <td><%= m.penanggung_jawab || '-' %></td>
+                  <td>
+                    <%= m.biaya != null ? rupiah(m.biaya) : '-' %>
+                    <% if (m.expense_id) { %><span class="cell-sub">Tercatat di pengeluaran</span><% } %>
+                  </td>
+                  <td>
+                    <span class="badge <%= m.status === 'Selesai' ? 'badge-ok' : (m.status === 'Dikerjakan' ? 'badge-warn' : '') %>"><%= m.status %></span>
+                  </td>
+                  <td><a class="btn btn-outline btn-sm" href="/admin/maintenance?status=<%= filter %>&pilih=<%= m.id %>">Kelola</a></td>
+                </tr>
+              <% }) %>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card" style="flex:1 1 340px">
+        <h2 style="font-size:17px"><%= editing ? 'Perbarui maintenance' : 'Catat maintenance baru' %></h2>
+        <% if (errors.length) { %>
+          <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+        <% } %>
+        <form action="<%= editing ? '/admin/maintenance/' + editing.id : '/admin/maintenance' %>" method="POST" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <label for="judul">Uraian / judul pekerjaan</label>
+          <input id="judul" name="judul" maxlength="150" value="<%= value('judul', editing && editing.judul) %>" required>
+
+          <label for="deskripsi">Deskripsi (opsional)</label>
+          <textarea id="deskripsi" name="deskripsi" maxlength="2000"><%= value('deskripsi', editing && editing.deskripsi) %></textarea>
+
+          <label for="complaint_id">Keluhan terkait (opsional)</label>
+          <select id="complaint_id" name="complaint_id">
+            <option value="">Tidak terhubung keluhan</option>
+            <% complaints.forEach(c => { %>
+              <option value="<%= c.id %>" <%= String(value('complaint_id', editing && editing.complaint_id)) === String(c.id) ? 'selected' : '' %>>#<%= c.id %> - <%= c.judul %> (<%= c.penghuni %>)</option>
+            <% }) %>
+          </select>
+
+          <div class="grid-2">
+            <div>
+              <label for="room_id">Kamar terkait (opsional)</label>
+              <select id="room_id" name="room_id">
+                <option value="">Area umum</option>
+                <% rooms.forEach(r => { %>
+                  <option value="<%= r.id %>" <%= String(value('room_id', editing && editing.room_id)) === String(r.id) ? 'selected' : '' %>>Kamar <%= r.kode_kamar %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div>
+              <label for="inventory_id">Inventaris terkait (opsional)</label>
+              <select id="inventory_id" name="inventory_id">
+                <option value="">Tidak ada</option>
+                <% inventories.forEach(i => { %>
+                  <option value="<%= i.id %>" <%= String(value('inventory_id', editing && editing.inventory_id)) === String(i.id) ? 'selected' : '' %>><%= i.nama_item %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="tanggal_lapor">Tanggal lapor</label>
+              <input type="date" id="tanggal_lapor" name="tanggal_lapor" value="<%= value('tanggal_lapor', editing && editing.tanggal_lapor ? editing.tanggal_lapor : todayInput) %>" required>
+            </div>
+            <div>
+              <label for="tanggal_selesai">Tanggal selesai (opsional)</label>
+              <input type="date" id="tanggal_selesai" name="tanggal_selesai" value="<%= value('tanggal_selesai', editing && editing.tanggal_selesai) %>">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="penanggung_jawab">Penanggung jawab (teks)</label>
+              <input id="penanggung_jawab" name="penanggung_jawab" maxlength="100" placeholder="Contoh: Pak Budi / Suami" value="<%= value('penanggung_jawab', editing && editing.penanggung_jawab) %>">
+            </div>
+            <div>
+              <label for="biaya">Biaya (Rp, opsional)</label>
+              <input type="number" id="biaya" name="biaya" min="0" step="1000" value="<%= value('biaya', editing && editing.biaya != null ? Math.round(editing.biaya) : '') %>">
+            </div>
+          </div>
+
+          <label for="status">Status pekerjaan</label>
+          <select id="status" name="status" required>
+            <% statuses.forEach(s => { %>
+              <option value="<%= s %>" <%= value('status', editing && editing.status ? editing.status : 'Direncanakan') === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+
+          <p class="muted" style="margin-top:10px">Jika status diset <b>Selesai</b> dengan biaya &gt; 0, sistem otomatis mencatat pengeluaran kategori Perbaikan satu kali.</p>
+
+          <div class="actions" style="margin-top:18px">
+            <button class="btn"><%= editing ? 'Simpan pembaruan' : 'Simpan maintenance' %></button>
+            <% if (editing) { %><a class="btn btn-outline" href="/admin/maintenance">Batal</a><% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

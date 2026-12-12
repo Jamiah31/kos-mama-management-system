@@ -1,0 +1,114 @@
+<%- include('../partials/head') %>
+<% const qs = (extra) => new URLSearchParams(Object.assign({ status: status, periode: periodeValue }, extra)).toString(); %>
+<% const filters = [['semua', 'Semua'], ['belum', 'Belum dibayar'], ['sudah', 'Sudah dibayar'], ['terlambat', 'Terlambat']]; %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Tagihan' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Tagihan dan pembayaran</p>
+        <h1>Tagihan <%= periodeLabel %></h1>
+      </div>
+      <form action="/admin/bills/generate" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-outline btn-sm" title="Tagihan dibuat otomatis tiap hari. Tombol ini hanya memastikan tidak ada yang terlewat.">Buat tagihan bulan ini</button>
+      </form>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:2 1 560px;min-width:0">
+        <div class="toolbar">
+          <div class="chips" role="group" aria-label="Filter status">
+            <% filters.forEach(([key, label]) => { %>
+              <a class="chip<%= status === key ? ' active' : '' %>" href="/admin/bills?<%= qs({ status: key }) %>"><%= label %></a>
+            <% }) %>
+          </div>
+          <% if (status !== 'terlambat') { %>
+            <form method="GET" action="/admin/bills">
+              <input type="hidden" name="status" value="<%= status %>">
+              <input type="month" name="periode" value="<%= periodeValue %>" aria-label="Periode tagihan">
+              <button class="btn btn-outline btn-sm">Tampilkan</button>
+            </form>
+          <% } %>
+        </div>
+
+        <% if (bills.length === 0) { %>
+          <p class="muted">Tidak ada tagihan untuk filter ini.</p>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <tr><th>Penghuni</th><th>Periode</th><th>Jatuh tempo</th><th>Nominal</th><th>Status</th><th></th></tr>
+              <% bills.forEach(b => { %>
+                <tr class="<%= selected && Number(selected.id) === Number(b.id) ? 'selected' : '' %>">
+                  <td><b><%= b.penghuni %></b><span class="cell-sub">Kamar <%= b.kode_kamar %></span></td>
+                  <td><%= b.periode %></td>
+                  <td><%= tanggal(b.tanggal_jatuh_tempo) %></td>
+                  <td><%= rupiah(b.nominal) %></td>
+                  <td>
+                    <% if (b.terlambat) { %><span class="badge badge-late">Terlambat</span>
+                    <% } else if (b.status === 'Sudah Dibayar') { %><span class="badge badge-ok">Sudah dibayar</span>
+                    <% } else { %><span class="badge">Belum dibayar</span><% } %>
+                  </td>
+                  <td>
+                    <% if (b.status === 'Belum Dibayar') { %>
+                      <div class="actions" style="margin:0">
+                        <a class="btn btn-sm" href="/admin/bills?<%= qs({ pilih: b.id }) %>">Catat</a>
+                        <% if (b.waLink) { %>
+                          <a class="btn btn-outline btn-sm" href="<%= b.waLink %>" target="_blank" rel="noopener noreferrer">Ingatkan</a>
+                        <% } else { %>
+                          <span class="muted" title="Nomor HP penghuni tidak valid">Tanpa WA</span>
+                        <% } %>
+                      </div>
+                    <% } else { %>
+                      <a class="btn btn-outline btn-sm" href="/admin/bills?<%= qs({ pilih: b.id }) %>">Lihat</a>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card" style="flex:1 1 320px">
+        <% if (!selected) { %>
+          <h3 style="font-size:17px">Catat pembayaran</h3>
+          <p class="muted" style="margin-top:8px">Pilih tagihan yang belum dibayar pada daftar di samping, lalu tekan <b>Catat</b>.</p>
+        <% } else if (selected.status === 'Sudah Dibayar') { %>
+          <h3 style="font-size:17px">Tagihan sudah dibayar</h3>
+          <p class="muted"><%= selected.penghuni %> &middot; Kamar <%= selected.kode_kamar %> &middot; <%= selected.periode %></p>
+          <p style="margin-top:10px"><%= rupiah(selected.nominal) %><% if (selected.tanggal_pembayaran) { %>, dibayar <%= tanggal(selected.tanggal_pembayaran) %><% } %></p>
+          <div class="actions"><a class="btn btn-outline btn-sm" href="/admin/payments<%= selected.payment_id ? '?pilih=' + selected.payment_id : '' %>">Lihat di riwayat pembayaran</a></div>
+        <% } else { %>
+          <h3 style="font-size:17px">Catat pembayaran</h3>
+          <p class="muted"><%= selected.penghuni %> &middot; Kamar <%= selected.kode_kamar %> &middot; <%= selected.periode %> &middot; <b><%= rupiah(selected.nominal) %></b></p>
+          <form action="/admin/bills/<%= selected.id %>/payments?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label for="tanggal_pembayaran">Tanggal pembayaran</label>
+            <input type="date" id="tanggal_pembayaran" name="tanggal_pembayaran" value="<%= todayInput %>" max="<%= todayInput %>" required>
+
+            <label id="metode-label">Metode</label>
+            <div class="choice" role="radiogroup" aria-labelledby="metode-label">
+              <label><input type="radio" name="metode" value="Transfer" checked><span>Transfer</span></label>
+              <label><input type="radio" name="metode" value="Tunai"><span>Tunai</span></label>
+            </div>
+
+            <label for="bukti">Bukti pembayaran (opsional)</label>
+            <div class="file-box">
+              <input type="file" id="bukti" name="bukti" accept="image/jpeg,image/png,application/pdf">
+              <small>JPG, PNG, atau PDF &middot; maksimal 2 MB</small>
+            </div>
+
+            <label for="catatan">Catatan</label>
+            <input id="catatan" name="catatan" maxlength="500">
+
+            <div class="actions" style="margin-top:18px"><button class="btn" style="width:100%">Simpan pembayaran</button></div>
+          </form>
+          <p class="muted" style="margin-top:12px">Pemasukan sewa tercatat otomatis. Salah catat? Batalkan dari riwayat pembayaran dengan alasan.</p>
+        <% } %>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

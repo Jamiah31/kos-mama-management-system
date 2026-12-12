@@ -1,11 +1,41 @@
+jest.mock('../../src/repositories/kosProfileRepository');
+jest.mock('../../src/repositories/roomRepository');
+
 const request = require('supertest');
 const app = require('../../src/app');
+const kosProfileRepository = require('../../src/repositories/kosProfileRepository');
+const roomRepository = require('../../src/repositories/roomRepository');
+
+beforeEach(() => {
+  kosProfileRepository.get.mockResolvedValue({
+    nama_kos: 'Kos Mama', alamat: 'Jalan Batang Kapur 14', deskripsi: null, fasilitas_umum: 'Wi-Fi, Dapur', kontak_wa: '08123456789',
+  });
+  roomRepository.listVacant.mockResolvedValue([{ id: 1, kode_kamar: 'A-05', harga_sewa: '850000.00', keterangan: 'Dekat jendela' }]);
+  roomRepository.countSummary.mockResolvedValue({ total: 14, terisi: 13, kosong: 1 });
+});
 
 describe('Halaman dasar dan keamanan', () => {
   test('beranda dapat dibuka', async () => {
     const res = await request(app).get('/');
     expect(res.status).toBe(200);
     expect(res.text).toContain('Kos Mama');
+  });
+
+  test('beranda menampilkan data kos dan kamar kosong dari database', async () => {
+    const res = await request(app).get('/');
+    expect(res.text).toContain('A-05');
+    expect(res.text).toContain('Rp850.000');
+    expect(res.text).toContain('https://wa.me/628123456789');
+    expect(res.text).toContain('Dapur');
+  });
+
+  test('beranda tidak membuka rute internal dan memuat pustaka animasi lokal', async () => {
+    const res = await request(app).get('/');
+    expect(res.text).toContain('/vendor/gsap/gsap.min.js');
+    expect((await request(app).get('/vendor/gsap/gsap.min.js')).status).toBe(200);
+    expect((await request(app).get('/vendor/lenis/lenis.min.js')).status).toBe(200);
+    expect((await request(app).get('/vendor/motion/motion.js')).status).toBe(200);
+    expect((await request(app).get('/vendor/gsap/package.json')).status).toBe(404);
   });
 
   test('halaman login dan daftar dapat dibuka', async () => {

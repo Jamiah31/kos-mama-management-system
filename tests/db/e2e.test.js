@@ -93,3 +93,23 @@ test('input tidak valid pada formulir sewa menampilkan pesan, bukan error server
   expect(res.text).toContain('Tanggal masuk tidak valid');
   expect(res.text).toContain('1 sampai 31');
 });
+
+test('halaman publik menampilkan data kamar tetapi tidak membocorkan data penghuni', async () => {
+  const { createTenant, createRoom } = require('../helpers/db');
+  const rentalService = require('../../src/services/rentalService');
+  await pool.query("INSERT INTO kos_profile (id, nama_kos, alamat, kontak_wa) VALUES (1, 'Kos Mama', 'Jalan Batang Kapur 14', '08123456789')");
+  const tenant = await createTenant({ nama: 'Rahasia Penghuni', email: 'rahasia@kos.com', kontak: '0877000111' });
+  const occupied = await createRoom('A-01');
+  await createRoom('A-02', 900000);
+  await rentalService.createRental({ tenantId: tenant.id, roomId: occupied, tanggalMasuk: '2026-12-10', nominalSewa: '850000', hariJatuhTempo: 18 });
+
+  const res = await request(app).get('/');
+  expect(res.status).toBe(200);
+  expect(res.text).toContain('A-02');
+  expect(res.text).toContain('Rp900.000');
+  expect(res.text).not.toContain('A-01');
+  expect(res.text).not.toContain('Rahasia Penghuni');
+  expect(res.text).not.toContain('rahasia@kos.com');
+  expect(res.text).not.toContain('0877000111');
+  expect(res.text).not.toContain('850.000');
+});

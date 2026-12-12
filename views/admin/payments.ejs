@@ -1,0 +1,73 @@
+<%- include('../partials/head') %>
+<% const filters = [['semua', 'Semua'], ['valid', 'Valid'], ['dibatalkan', 'Dibatalkan']]; %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Pembayaran' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Riwayat pembayaran</p>
+        <h1>Pembayaran</h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:2 1 600px;min-width:0">
+        <div class="toolbar">
+          <div class="chips" role="group" aria-label="Filter status">
+            <% filters.forEach(([key, label]) => { %>
+              <a class="chip<%= filter === key ? ' active' : '' %>" href="/admin/payments?status=<%= key %>"><%= label %></a>
+            <% }) %>
+          </div>
+        </div>
+
+        <% if (payments.length === 0) { %>
+          <p class="muted">Belum ada pembayaran yang tercatat.</p>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <tr><th>Tanggal</th><th>Penghuni</th><th>Periode</th><th>Nominal</th><th>Metode</th><th>Bukti</th><th>Status</th><th></th></tr>
+              <% payments.forEach(p => { %>
+                <tr class="<%= selected && Number(selected.id) === Number(p.id) ? 'selected' : '' %>">
+                  <td><%= tanggal(p.tanggal_pembayaran) %></td>
+                  <td><b><%= p.penghuni %></b><span class="cell-sub">Kamar <%= p.kode_kamar %></span></td>
+                  <td><%= String(p.periode_bulan).padStart(2, '0') %>/<%= p.periode_tahun %></td>
+                  <td><%= rupiah(p.nominal) %></td>
+                  <td><%= p.metode %></td>
+                  <td><% if (p.bukti_pembayaran) { %><a href="/admin/payments/<%= p.id %>/proof" target="_blank" rel="noopener"><b>Lihat</b></a><% } else { %>-<% } %></td>
+                  <td>
+                    <span class="badge <%= p.status === 'Valid' ? 'badge-ok' : 'badge-late' %>"><%= p.status %></span>
+                    <% if (p.status === 'Dibatalkan' && p.alasan_pembatalan) { %><span class="cell-sub">Alasan: <%= p.alasan_pembatalan %></span><% } %>
+                  </td>
+                  <td>
+                    <% if (p.status === 'Valid') { %>
+                      <a class="btn-link" href="/admin/payments?status=<%= filter %>&pilih=<%= p.id %>">Batalkan</a>
+                    <% } else { %>-<% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card" style="flex:1 1 320px">
+        <% if (!selected) { %>
+          <h3 style="font-size:17px">Batalkan pembayaran</h3>
+          <p class="muted" style="margin-top:8px">Salah catat? Tekan <b>Batalkan</b> pada pembayaran yang ingin dibatalkan.</p>
+        <% } else { %>
+          <h3 style="font-size:17px">Batalkan pembayaran</h3>
+          <p class="muted"><%= selected.penghuni %> &middot; <%= String(selected.periode_bulan).padStart(2, '0') %>/<%= selected.periode_tahun %> &middot; <b><%= rupiah(selected.nominal) %></b></p>
+          <form action="/admin/payments/<%= selected.id %>/cancel" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label for="alasan">Alasan pembatalan (wajib)</label>
+            <textarea id="alasan" name="alasan" required minlength="3" maxlength="500" placeholder="Contoh: salah input nominal"></textarea>
+            <p class="muted" style="margin-top:10px">Pembayaran tidak dihapus. Statusnya menjadi Dibatalkan, pemasukan ikut dibatalkan, dan tagihan kembali Belum Dibayar sehingga pembayaran baru bisa dicatat.</p>
+            <div class="actions"><button class="btn btn-danger">Batalkan pembayaran</button></div>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

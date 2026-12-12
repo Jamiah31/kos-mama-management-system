@@ -1,14 +1,152 @@
-<%- include('../partials/head') %>
-<main class="center-page">
-  <a class="brand-link" href="/"><%- include('../partials/logo') %>Kos Mama</a>
-  <p class="eyebrow" style="margin-top:48px">Kos khusus putri · Padang Utara</p>
-  <h1 style="font-size:clamp(32px,5vw,48px);line-height:1.1;margin:14px 0 18px">
-    Tinggal tenang, seperti di <span class="accent">rumah sendiri</span>.
-  </h1>
-  <p class="muted" style="font-size:16px;margin-bottom:28px">Jalan Batang Kapur Nomor 14, Alai Parak Kopi, Padang Utara.</p>
-  <div class="actions">
-    <a class="btn" href="/login">Masuk</a>
-    <a class="btn btn-outline" href="/register">Daftar akun</a>
-  </div>
-</main>
+<%- include('../partials/head', { styles: ['/css/home.css'] }) %>
+<% const facts = [
+  ['M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', 'Aman dan terpantau', 'Khusus putri, dikelola langsung oleh pemilik dengan data penghuni yang tercatat.'],
+  ['M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z', 'Fasilitas terawat', 'Air, listrik, dan Wi-Fi dikelola pemilik dan diperbaiki secara berkala.'],
+  ['M5 5h14v10H9l-4 4z', 'Keluhan ditangani', 'Laporan dicatat dan statusnya bisa dipantau, tidak hilang di percakapan.'],
+  ['M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', 'Pembayaran rapi', 'Tagihan, jatuh tempo, dan rekening pemilik jelas dari akun masing-masing.']
+]; %>
+<% const steps = [
+  ['Hubungi pemilik', 'Tanyakan ketersediaan kamar lewat WhatsApp.'],
+  ['Lihat kamar dan fasilitas', 'Datang dan lihat langsung kondisi kos.'],
+  ['Daftar akun', 'Akun aktif setelah disetujui Admin.']
+]; %>
+<div class="home">
+  <header class="hm-header" id="hd">
+    <div class="hm-wrap hm-bar">
+      <a class="hm-logo" href="#top"><%- include('../partials/logo') %><%= profile.nama_kos %></a>
+      <nav class="hm-nav" aria-label="Menu utama">
+        <a href="#fasilitas">Fasilitas</a><a href="#kamar">Kamar</a><a href="#langkah">Cara bergabung</a><a href="#lokasi">Lokasi</a>
+      </nav>
+      <div class="hm-actions">
+        <a class="hm-link" href="/login">Masuk</a>
+        <a class="btn btn-sm" href="/register">Daftar</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hm-hero" id="top">
+    <div class="hm-hero-bg"></div>
+    <div class="hm-wrap hm-hero-body">
+      <span class="hm-pill fade">Khusus penghuni perempuan</span>
+      <h1 data-split>Tempat pulang yang <span class="hm-red">nyaman dan aman.</span></h1>
+      <p class="hm-lead fade"><%= profile.deskripsi %></p>
+      <div class="hm-row fade">
+        <a class="btn" href="#kamar">Lihat kamar tersedia</a>
+        <% if (whatsappUrl) { %><a class="hm-underline" href="<%= whatsappUrl %>" target="_blank" rel="noopener">Hubungi via WhatsApp</a><% } %>
+      </div>
+    </div>
+    <div class="hm-float hm-float-card">
+      <span class="hm-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D93B26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/></svg></span>
+      <div>
+        <small class="hm-eyebrow">Kamar tersedia</small>
+        <% if (vacantRooms.length) { %>
+          <b><%= vacantRooms.length %> kamar siap huni</b>
+          <small>Mulai <%= rupiah(minPrice) %> / bulan</small>
+        <% } else { %>
+          <b>Saat ini penuh</b>
+          <small>Hubungi kami untuk info terbaru</small>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="hm-stats">
+    <div class="hm-wrap hm-stats-grid">
+      <div class="rv"><b data-count="<%= summary.total %>"><%= summary.total %></b><span>Jumlah kamar</span></div>
+      <div class="rv"><b data-count="<%= summary.terisi %>"><%= summary.terisi %></b><span>Kamar terisi</span></div>
+      <div class="rv"><b data-count="<%= summary.kosong %>"><%= summary.kosong %></b><span>Kamar kosong saat ini</span></div>
+    </div>
+  </section>
+
+  <section class="hm-wrap hm-section" id="fasilitas">
+    <p class="hm-eyebrow rv">Kenapa <%= profile.nama_kos %></p>
+    <h2 class="rv">Lebih dari sekadar<br>tempat untuk tinggal.</h2>
+    <div class="hm-grid">
+      <% facts.forEach(([icon, title, text]) => { %>
+        <div class="rv"><div class="hm-card">
+          <span class="hm-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D93B26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<%= icon %>"/></svg></span>
+          <h3><%= title %></h3><p><%= text %></p>
+        </div></div>
+      <% }) %>
+    </div>
+    <div class="hm-chips rv">
+      <% facilities.forEach((item) => { %><span class="hm-chip"><%= item %></span><% }) %>
+    </div>
+  </section>
+
+  <section class="hm-room" id="kamar">
+    <div class="hm-room-panel">
+      <p class="hm-eyebrow rv">Kamar tersedia</p>
+      <h2 class="rv">Ruang nyaman untuk menjadi diri sendiri.</h2>
+      <% if (vacantRooms.length) { %>
+        <div class="hm-rooms rv">
+          <% vacantRooms.slice(0, 4).forEach((room) => { %>
+            <div class="hm-room-item">
+              <div>
+                <b>Kamar <%= room.kode_kamar %></b>
+                <% if (room.keterangan) { %><small><%= room.keterangan %></small><% } %>
+              </div>
+              <div class="hm-room-price"><%= rupiah(room.harga_sewa) %><small> / bulan</small></div>
+              <% const link = roomWhatsappUrl(room.kode_kamar); %>
+              <% if (link) { %><a class="btn btn-sm" href="<%= link %>" target="_blank" rel="noopener">Tanya</a><% } %>
+            </div>
+          <% }) %>
+        </div>
+        <% if (vacantRooms.length > 4) { %><p class="hm-note rv">Dan <%= vacantRooms.length - 4 %> kamar kosong lainnya.</p><% } %>
+      <% } else { %>
+        <p class="hm-note rv">Semua kamar sedang terisi. Hubungi pemilik untuk menanyakan kamar yang akan kosong.</p>
+        <% if (whatsappUrl) { %><div class="rv"><a class="btn mag" href="<%= whatsappUrl %>" target="_blank" rel="noopener">Hubungi via WhatsApp</a></div><% } %>
+      <% } %>
+    </div>
+    <div class="hm-room-photo"><div class="reveal-img" role="img" aria-label="Bangunan kos"></div></div>
+  </section>
+
+  <section class="hm-wrap hm-section" id="langkah">
+    <p class="hm-eyebrow rv">Cara bergabung</p>
+    <h2 class="rv">Tiga langkah mudah</h2>
+    <div class="hm-line"><div class="line-fill"></div></div>
+    <div class="hm-grid">
+      <% steps.forEach(([title, text], i) => { %>
+        <div class="rv"><div class="hm-card"><span class="hm-num"><%= i + 1 %></span><h3><%= title %></h3><p><%= text %></p></div></div>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="hm-soft hm-section" id="lokasi">
+    <div class="hm-wrap hm-location">
+      <div>
+        <p class="hm-eyebrow rv">Lokasi</p>
+        <h2 class="rv">Mudah ditemukan,<br>tenang suasananya.</h2>
+        <p class="hm-note rv"><%= profile.alamat %></p>
+        <div class="rv"><a class="btn btn-outline" href="<%= mapsUrl %>" target="_blank" rel="noopener">Buka di Google Maps</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hm-wrap hm-cta-wrap">
+    <div class="hm-cta rv">
+      <div>
+        <p class="hm-eyebrow">Tertarik bergabung?</p>
+        <h2>Temukan kamar nyamanmu di <%= profile.nama_kos %>.</h2>
+      </div>
+      <% if (whatsappUrl) { %>
+        <a class="btn mag" href="<%= whatsappUrl %>" target="_blank" rel="noopener">Hubungi via WhatsApp</a>
+      <% } else { %>
+        <a class="btn mag" href="/register">Daftar akun</a>
+      <% } %>
+    </div>
+  </section>
+
+  <footer class="hm-footer">
+    <div class="hm-wrap hm-footer-bar">
+      <b><%= profile.nama_kos %></b>
+      <span><%= profile.alamat %></span>
+    </div>
+  </footer>
+</div>
+<script src="/vendor/gsap/gsap.min.js" defer></script>
+<script src="/vendor/gsap/ScrollTrigger.min.js" defer></script>
+<script src="/vendor/lenis/lenis.min.js" defer></script>
+<script src="/vendor/motion/motion.js" defer></script>
+<script src="/js/home.js" defer></script>
 <%- include('../partials/foot') %>

@@ -1,3 +1,4 @@
+require('dotenv').config({ quiet: true });
 // Pengaman: pengujian database tidak boleh menyentuh database produksi.
 const url = process.env.TEST_DATABASE_URL;
 if (!url) throw new Error('Isi TEST_DATABASE_URL dengan database KHUSUS uji (nama database harus diakhiri _test).');

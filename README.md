@@ -1,100 +1,268 @@
-# Kos Mama: Sistem Informasi Manajemen Kos
+# Sistem Informasi Manajemen Kos Mama
 
-Aplikasi web internal untuk Kos Mama (Node.js, Express, PostgreSQL/Supabase, EJS).
-Acuan: `docs/` (SRS v1.1, proposal, UML, desain UI).
+> Dokumen acuan utama proyek. Kebutuhan fungsional dan aturan bisnis harus mengikuti SRS versi 1.1, kecuali ada perubahan yang secara eksplisit disetujui oleh pemilik proyek.
 
-## Menjalankan
+## 1. Identitas Proyek
 
-```bash
-npm install
-cp .env.example .env        # isi DATABASE_URL dan SESSION_SECRET
-node scripts/createAdmin.js "Nama" email@contoh.com KataSandi123   # sekali saja
-npm run dev                 # http://localhost:3000
-npm run migrate             # menerapkan file SQL di migrations/ (aman diulang)
-npm test                    # pengujian cepat (tanpa database)
-npm run test:db             # pengujian dengan database uji (lihat bagian Pengujian)
-```
+| Informasi | Keterangan |
+|---|---|
+| Nama proyek | Sistem Informasi Manajemen Kos Mama |
+| Jenis aplikasi | Aplikasi web responsif |
+| Mitra | Kos Mama |
+| Pengembang | 1 orang |
+| Durasi pengembangan | 1 semester |
+| Dokumen kebutuhan | SRS Sistem Informasi Manajemen Kos Mama versi 1.1 |
+| Status SRS | Draft untuk ditinjau dan divalidasi bersama mitra/dosen |
 
-Tambahkan ke `scripts` di `package.json`:
+## 2. Tujuan Sistem
 
-```json
-"start": "node src/server.js",
-"dev": "nodemon src/server.js",
-"migrate": "node scripts/migrate.js",
-"test": "jest",
-"test:db": "jest -c jest.db.config.js --runInBand"
-```
+Sistem ini membantu Admin/Pemilik dan Penghuni Kos Mama mengelola informasi operasional secara terstruktur. Sistem mengurangi ketergantungan pada ingatan dan percakapan WhatsApp serta mendukung pencatatan penghuni, kamar, sewa, tagihan, pembayaran, keluhan, maintenance, inventaris, pengeluaran, laporan keuangan, dan pengumuman.
 
-## Struktur folder
+Sistem bukan sekadar website company profile atau website promosi. Halaman publik hanya satu halaman sederhana untuk informasi kos bagi calon penghuni.
 
-```
-src/
-  server.js        titik awal (menyalakan server)
-  app.js           merakit middleware dan route
-  config/          env.js (validasi .env), db.js (koneksi), session.js
-  constants/       semua status, peran, kategori (jangan menulis string status di tempat lain)
-  routes/          daftar URL; admin/ dan tenant/ dijaga peran di index.js masing-masing
-  controllers/     menerima request, memanggil service, memilih tampilan
-  validators/      aturan validasi input (express-validator)
-  services/        aturan bisnis (tagihan, pembayaran, dsb.)
-  repositories/    SEMUA query SQL ada di sini
-  middleware/      auth, csrf, flash, locals, errorHandler
-  utils/           fungsi bantu murni (dates, money, errors, transaction)
-  jobs/            tugas terjadwal (node-cron), mulai Langkah tagihan otomatis
-views/             template EJS: partials/, auth/, admin/, tenant/, public/
-public/            css/app.css, js/, img/
-migrations/        file SQL bernomor (001_..., 002_...), jangan diubah setelah dipakai
-scripts/           skrip sekali jalan (createAdmin.js)
-uploads/           bukti pembayaran dan foto keluhan (di luar public/)
-tests/             unit/ dan integration/
-docs/              dokumen proyek
-```
+## 3. Teknologi yang Ditetapkan
 
-## Aturan alur kode
+Teknologi yang ditetapkan dalam SRS:
 
-`route` → `validator` → `controller` → `service` → `repository` → database.
+- **Backend:** Node.js dan Express.js.
+- **Database:** PostgreSQL.
+- **Frontend:** HTML, CSS, JavaScript, dan Bootstrap.
+- **Proses terjadwal:** pustaka scheduler Node.js; `node-cron` disebut sebagai contoh.
+- **Unggah berkas:** pustaka Node.js yang sesuai; Multer disebut sebagai contoh.
 
-- Route hanya memetakan URL, tidak berisi logika.
-- Controller tipis: baca request, panggil service, render atau redirect.
-- Service berisi aturan bisnis dan melempar `AppError` untuk pesan yang aman ditampilkan.
-- Repository berisi SQL berparameter (`$1, $2`), tidak pernah menyambung string.
-- Beberapa perubahan data yang harus utuh bersama memakai `withTransaction`.
-- Status dan kategori diambil dari `src/constants`.
-- Controller async dibungkus `asyncHandler`; error ditangani satu tempat di `middleware/errorHandler.js`.
+### Larangan perubahan teknologi
 
-## Menambah fitur baru (urutan kerja)
+- Jangan mengganti Express.js dengan Laravel atau framework backend lain.
+- Jangan mengganti PostgreSQL dengan MySQL, MongoDB, atau database lain.
+- Jangan mengganti Bootstrap dengan framework CSS lain tanpa persetujuan.
+- Jangan mengubah aplikasi menjadi microservices. SRS menetapkan satu aplikasi dengan arsitektur berlapis sederhana.
+- Jangan menambahkan layanan pihak ketiga atau integrasi eksternal tanpa persetujuan.
 
-1. Migrasi SQL baru di `migrations/` bila perlu tabel atau kolom.
-2. `repositories/xRepository.js` (SQL).
-3. `services/xService.js` (aturan bisnis) + uji unit.
-4. `validators/xValidators.js`.
-5. `controllers/` + `routes/` + `views/`.
-6. Aktifkan menunya di `views/partials/sidebar-*.ejs` (ganti `null` dengan alamat).
-7. Tambah uji di `tests/` lalu `git commit`.
+Pilihan pustaka pendukung yang belum ditentukan secara eksplisit harus diajukan terlebih dahulu sebelum dipasang atau digunakan.
 
-## Penamaan
+## 4. Peran Pengguna
 
-- File: `camelCase.js` (contoh `roomService.js`); tampilan: `kebab-case.ejs`.
-- Tabel dan kolom database: `snake_case` (sesuai ERD).
-- Fungsi: kata kerja (`listPending`, `createTenantAccount`).
+1. **Admin/Pemilik**
+   - Hanya satu akun Admin.
+   - Mengonfirmasi atau menolak registrasi penghuni.
+   - Mengelola data penghuni, kamar, sewa, tagihan, pembayaran, keluhan, maintenance, inventaris, pengeluaran, laporan, pengumuman, profil kos, dan rekening.
+   - Dapat membuat akun penghuni secara langsung.
+2. **Penghuni**
+   - Dapat mendaftar dan menggunakan fitur operasional setelah akun disetujui Admin.
+   - Hanya dapat melihat informasi, tagihan, pembayaran, bukti pembayaran, dan keluhan miliknya sendiri.
+   - Dapat mengajukan keluhan dan membaca pengumuman yang dipublikasikan.
+3. **Pengunjung**
+   - Tidak perlu login.
+   - Hanya dapat melihat halaman publik.
+   - Tidak boleh melihat data internal, data penghuni, atau informasi pembayaran.
 
-## Pengujian
+## 5. Ruang Lingkup Fitur
 
-- `npm test`: unit dan integrasi dengan data palsu. Cepat, aman dijalankan kapan saja.
-- `npm run test:db`: memakai PostgreSQL sungguhan untuk menguji SQL, transaksi, constraint, dan
-  alur lengkap lewat HTTP. Isi `TEST_DATABASE_URL` (di `.env` atau variabel lingkungan) dengan
-  database KHUSUS uji. **Nama database wajib berakhiran `_test`**; jika tidak, pengujian
-  dibatalkan otomatis agar data asli tidak terhapus. Contoh: proyek Supabase kedua bernama
-  `kos-mama-test`, atau PostgreSQL lokal.
-- Setiap fitur baru wajib punya uji untuk aturan bisnisnya sebelum di-commit.
+### Fitur utama Admin
 
-## Keputusan bisnis yang perlu dikonfirmasi ke mitra
+- Dashboard Admin.
+- Konfirmasi akun penghuni.
+- Pengelolaan penghuni dan data wali.
+- Pengelolaan kamar dan status keterisian.
+- Pengelolaan sewa.
+- Pengelolaan tagihan dan rekap tagihan.
+- Pencatatan pembayaran dan bukti pembayaran.
+- Pembatalan pembayaran dengan alasan.
+- Pengingat pembayaran melalui tautan WhatsApp.
+- Pengelolaan keluhan dan tindak lanjut.
+- Pencatatan maintenance dan riwayat perbaikan.
+- Pengelolaan inventaris/fasilitas.
+- Pencatatan pengeluaran.
+- Laporan keuangan berdasarkan rentang tanggal.
+- Pengelolaan pengumuman.
+- Pengelolaan profil kos dan rekening pemilik.
+- Pencarian data penghuni dan kamar.
 
-SRS belum menetapkan hal berikut, jadi sementara diputuskan seperti ini:
+### Fitur Penghuni
 
-1. Tagihan pertama: periode = bulan tanggal masuk. Jika tanggal jatuh tempo bulan itu sudah
-   lewat sebelum penghuni masuk, jatuh tempo tagihan pertama = tanggal masuk.
-2. Menonaktifkan penghuni juga menonaktifkan akun login-nya, dan hanya boleh jika sewa aktifnya
-   sudah diakhiri.
-3. Email penghuni tidak dapat diubah (dipakai untuk login).
-4. Mengakhiri sewa tidak menghapus tagihan yang belum dibayar.
+- Registrasi, login, dan logout.
+- Dashboard Penghuni.
+- Melihat informasi sewa.
+- Melihat tagihan dan informasi rekening pemilik.
+- Melihat riwayat serta bukti pembayaran milik sendiri.
+- Mengajukan dan memantau keluhan milik sendiri.
+- Membaca pengumuman yang dipublikasikan.
+
+### Halaman publik
+
+Satu halaman sederhana yang dapat menampilkan gambaran umum kos, alamat, fasilitas, jumlah kamar kosong, kisaran harga, kontak WhatsApp, dan promosi singkat. Halaman ini tidak boleh menampilkan data internal.
+
+## 6. Aturan Bisnis Wajib
+
+Aturan berikut tidak boleh diubah atau disederhanakan oleh AI tanpa persetujuan pemilik proyek.
+
+### 6.1 Akun dan autentikasi
+
+- Login menggunakan **email dan kata sandi**.
+- Akun hasil registrasi penghuni berstatus **Menunggu Konfirmasi**.
+- Penghuni baru dapat menggunakan fitur setelah Admin menyetujui akun dan statusnya menjadi Aktif.
+- Admin dapat menolak akun; alasan penolakan bersifat opsional.
+- Admin juga dapat membuat akun penghuni secara langsung dengan status Aktif.
+- Email penghuni boleh diubah, tetapi perubahan hanya boleh diterapkan setelah dikonfirmasi oleh Admin.
+- Menonaktifkan data penghuni juga menonaktifkan akun login-nya. Penonaktifan hanya boleh dilakukan setelah sewa aktif penghuni tersebut diakhiri.
+- Hak akses harus diperiksa di sisi server, bukan hanya dengan menyembunyikan menu di antarmuka.
+- Sistem hanya memiliki satu akun Admin.
+
+### 6.2 Penghuni, kamar, dan sewa
+
+- Data penghuni mencakup data wali sesuai SRS.
+- Satu penghuni hanya boleh memiliki satu sewa Aktif pada satu waktu.
+- Satu kamar hanya boleh memiliki satu sewa Aktif pada satu waktu.
+- Status kamar mengikuti penempatan penghuni melalui sewa Aktif.
+- Informasi sewa meliputi penghuni, kamar, tanggal masuk, nominal sewa, dan hari jatuh tempo.
+- Sewa dibayar sebulan sekali dan **tidak menggunakan uang jaminan**.
+- Sistem tidak membuat atau menandatangani kontrak digital.
+- Mengakhiri sewa tidak menghapus tagihan yang belum dibayar; tagihan dan riwayatnya tetap tersimpan.
+
+### 6.3 Tagihan
+
+- Tagihan pertama ditetapkan ketika penghuni memang sudah akan menempati kamar, atau ketika pembayaran penuh sudah dilakukan di awal kesepakatan meskipun penghuni belum menempati kamar. Pencatatan tagihan dan pembayaran harus mengikuti waktu serta kesepakatan tersebut; jangan menunggu penghuni mulai menempati kamar jika pembayaran penuh sudah diterima.
+- Tagihan periode berikutnya dibuat oleh proses terjadwal.
+- Setiap tagihan terhubung ke satu sewa dan satu periode.
+- Kombinasi sewa dan periode harus unik; tagihan ganda dilarang.
+- Setiap penghuni dapat memiliki tanggal jatuh tempo berbeda.
+- Jika tanggal jatuh tempo 29, 30, atau 31 tidak tersedia pada bulan terkait, gunakan hari terakhir bulan tersebut.
+- Status yang disimpan hanya **Belum Dibayar** dan **Sudah Dibayar**.
+- Jika tanggal jatuh tempo terlewati, status tetap **Belum Dibayar**. Label **Terlambat** hanya dihitung ketika data ditampilkan dan tidak disimpan sebagai status.
+- Status tagihan berubah menjadi Sudah Dibayar setelah Admin mencatat pembayaran yang valid.
+- Proses scheduler harus aman dijalankan berulang kali dan tidak menghasilkan tagihan ganda.
+
+### 6.4 Pembayaran dan pemasukan
+
+- Pembayaran dilakukan di luar aplikasi melalui tunai atau transfer.
+- Sistem hanya mencatat pembayaran yang benar-benar diterima dan dicatat oleh Admin.
+- Sistem tidak memverifikasi transfer secara otomatis.
+- Payment gateway dan pembayaran oleh penghuni melalui aplikasi tidak termasuk ruang lingkup.
+- Versi pertama hanya mendukung satu pembayaran penuh berstatus Valid untuk satu tagihan. Pembayaran sebagian tidak didukung.
+- Bukti pembayaran bersifat lampiran arsip, bukan verifikasi otomatis.
+- Setelah pembayaran berhasil dicatat, sistem otomatis membuat satu catatan pemasukan yang merujuk pada pembayaran tersebut.
+- Admin tidak boleh diminta mencatat pemasukan sewa yang sama sekali lagi secara manual.
+- Tanggal pemasukan sewa mengikuti tanggal pembayaran.
+- Pembatalan pembayaran tidak menghapus riwayat. Admin wajib mengisi alasan pembatalan.
+- Ketika pembayaran dibatalkan: status pembayaran menjadi Dibatalkan, pemasukan terkait menjadi Dibatalkan, dan tagihan kembali menjadi Belum Dibayar.
+- Perubahan pembayaran, pemasukan, dan tagihan harus konsisten dalam satu transaksi database.
+- Laporan hanya menghitung pemasukan berstatus Valid.
+
+### 6.5 Keluhan dan maintenance
+
+- Penghuni dapat mengajukan keluhan dengan judul, kategori, lokasi, deskripsi, dan satu foto opsional.
+- Kategori keluhan: Air, Listrik, Lampu/Kabel, Wi-Fi, atau Lainnya.
+- Lokasi dapat berupa kamar atau area umum.
+- Status awal keluhan adalah Baru.
+- Admin dapat mengubah status menjadi Baru, Diproses, atau Selesai serta mengisi catatan tindak lanjut.
+- Penghuni hanya dapat memantau keluhannya sendiri.
+- Maintenance dapat dihubungkan dengan keluhan, inventaris, dan kamar.
+- Status maintenance: Direncanakan, Dikerjakan, atau Selesai.
+- Catatan maintenance mencakup uraian pekerjaan, tanggal lapor, tanggal selesai, penanggung jawab (teks), biaya jika ada, dan status.
+
+### 6.6 Inventaris, pengeluaran, dan laporan
+
+- Inventaris mencakup nama item, kategori, jumlah, lokasi/kamar, kondisi, tanggal beli dan harga (opsional), serta catatan perubahan/penggantian.
+- Kondisi inventaris: Baik, Rusak Ringan, Rusak Berat, atau Perlu Diganti.
+- Pengeluaran mencakup tanggal, nominal, kategori, dan keterangan.
+- Kategori pengeluaran: Air PAM, Listrik, Wi-Fi, Perbaikan, atau Lainnya.
+- Pengeluaran perbaikan dapat dihubungkan ke maintenance. Jika biaya maintenance selesai dicatat sebagai pengeluaran, jangan meminta input pengeluaran yang sama untuk kedua kalinya.
+- Laporan keuangan menampilkan pemasukan Valid, pengeluaran, dan saldo bersih untuk rentang tanggal yang dipilih.
+- Rekap tagihan dapat ditampilkan dan dicetak melalui fitur cetak browser.
+
+### 6.7 Pengumuman, profil, dan WhatsApp
+
+- Admin dapat membuat, mengubah, dan menghapus pengumuman.
+- Penghuni hanya membaca pengumuman yang dipublikasikan.
+- Profil kos menjadi sumber data halaman publik.
+- Informasi rekening pemilik ditampilkan pada tagihan penghuni.
+- Pengingat WhatsApp hanya berupa tautan `wa.me` dengan pesan yang telah diisi dan dibuka oleh Admin.
+- Sistem tidak mengirim pesan WhatsApp otomatis dan tidak menggunakan WhatsApp API.
+
+### 6.8 Berkas unggahan
+
+- Bukti pembayaran: JPG, JPEG, PNG, atau PDF; maksimal 2 MB; satu berkas per pembayaran.
+- Foto keluhan: JPG, JPEG, atau PNG; maksimal 2 MB; satu foto per keluhan.
+- Validasi harus memeriksa ekstensi dan isi/jenis berkas.
+- Nama berkas disimpan menggunakan nama acak.
+- Berkas tidak boleh dieksekusi sebagai kode.
+- Berkas hanya boleh diakses oleh Admin dan penghuni yang berhak.
+- Database menyimpan nama/jalur berkas, sedangkan berkas disimpan pada penyimpanan server aplikasi.
+
+## 7. Batasan Ruang Lingkup
+
+Jangan menambahkan hal-hal berikut tanpa persetujuan eksplisit:
+
+- Payment gateway atau pembayaran online.
+- Verifikasi mutasi/rekening bank otomatis.
+- WhatsApp API atau pengiriman pesan otomatis.
+- Aplikasi Android/iOS native terpisah.
+- Tanda tangan kontrak digital.
+- Penyimpanan berkas pada layanan cloud pihak ketiga.
+- Multi-kos, multi-properti, atau multi-cabang.
+- Akun Admin tambahan.
+- Fitur promosi/website company profile berskala penuh.
+- Fitur lain yang tidak tercantum dalam SRS.
+
+## 8. Ketentuan Teknis dan Kualitas
+
+- Gunakan arsitektur satu aplikasi dengan pemisahan logis route, controller, service/business logic, repository/akses database, middleware, dan tampilan.
+- Gunakan PostgreSQL relasional, primary key, foreign key, constraint, dan transaksi sesuai kebutuhan.
+- Gunakan migrasi database atau mekanisme perubahan skema yang konsisten.
+- Gunakan tipe numerik yang sesuai untuk nilai uang; jangan menggunakan floating-point untuk nominal transaksi.
+- Password wajib di-hash menggunakan bcrypt, bukan disimpan sebagai teks biasa.
+- Gunakan query berparameter untuk mencegah SQL Injection.
+- Terapkan validasi dan escaping untuk mencegah XSS serta perlindungan CSRF.
+- Rahasia dan kredensial disimpan melalui environment variable, bukan hard-coded.
+- Pisahkan konfigurasi development dan production.
+- Untuk deployment publik, gunakan HTTPS.
+- Jangan tampilkan password, token, kredensial database, stack trace, atau detail internal pada pesan error.
+- Backup database dan folder unggahan perlu dilakukan berkala; prosedur pemulihan perlu diuji.
+- Target SRS: respons permintaan HTTP sederhana maksimal 2 detik pada kondisi normal; minimal 20 pengguna bersamaan; code coverage minimal 80% untuk logika bisnis utama. Angka tersebut adalah target yang harus diuji, bukan klaim bahwa sistem sudah mencapainya.
+- Antarmuka responsif untuk desktop dan ponsel, menggunakan bahasa Indonesia sederhana dan konsisten, dengan aksesibilitas dasar WCAG 2.1 AA.
+
+## 9. Prioritas Pengembangan
+
+- Dahulukan kebutuhan berprioritas **High** pada SRS.
+- Kebutuhan **Medium** dikerjakan setelah fungsi inti stabil, sesuai kapasitas proyek satu semester.
+- Jangan menghilangkan kebutuhan High atau mengubah prioritas tanpa persetujuan.
+- Implementasikan secara bertahap dan uji setiap modul sebelum melanjutkan ke modul yang bergantung padanya.
+
+## 10. Dokumen Acuan dan Penanganan Ketidakjelasan
+
+Urutan acuan:
+
+1. SRS Sistem Informasi Manajemen Kos Mama versi 1.1.
+2. Keputusan/perubahan tertulis yang secara eksplisit disetujui pemilik proyek.
+3. README.md ini sebagai ringkasan operasional SRS.
+4. AGENTS.md sebagai aturan kerja AI coding assistant.
+
+Jika ada perbedaan antara kode yang sudah ada dan SRS, jangan langsung mengubah kode. Jelaskan perbedaannya dan minta keputusan.
+
+Beberapa keputusan operasional telah dikonfirmasi langsung oleh pemilik proyek dan dicatat pada Bagian 6. Keputusan tersebut menjadi acuan implementasi bersama SRS. Jika ditemukan detail baru yang belum dijelaskan oleh SRS maupun README ini, tandai sebagai **PERLU KONFIRMASI** dan tanyakan sebelum mengimplementasikannya.
+
+## 11. Status Implementasi
+
+Status implementasi harus diperbarui berdasarkan kondisi kode yang benar-benar ada. Jangan menyatakan fitur selesai hanya karena sudah direncanakan atau didokumentasikan.
+
+Gunakan status:
+- `Belum dimulai`
+- `Sedang dikerjakan`
+- `Selesai`
+- `Perlu konfirmasi`
+- `Terhambat`
+
+| Modul | Status | Catatan |
+|---|---|---|
+| Autentikasi dan hak akses | Perlu diperiksa | Verifikasi kondisi project saat ini |
+| Data penghuni dan kamar | Perlu diperiksa | Verifikasi kondisi project saat ini |
+| Sewa dan tagihan | Perlu diperiksa | Verifikasi aturan tanggal dan duplikasi |
+| Pembayaran dan pemasukan | Perlu diperiksa | Verifikasi transaksi dan pembatalan |
+| Keluhan dan maintenance | Perlu diperiksa | Verifikasi akses dan relasi |
+| Inventaris dan pengeluaran | Perlu diperiksa | Verifikasi pencatatan |
+| Laporan dan rekap tagihan | Perlu diperiksa | Verifikasi perhitungan |
+| Pengumuman dan profil kos | Perlu diperiksa | Verifikasi publikasi dan halaman publik |
+
+---
+
+**Penting:** README ini tidak memberi izin kepada AI untuk langsung mengubah project. Aturan persetujuan perubahan terdapat pada `AGENTS.md` dan harus dipatuhi.

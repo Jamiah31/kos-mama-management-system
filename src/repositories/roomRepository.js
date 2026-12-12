@@ -21,7 +21,7 @@ async function listWithOccupant(keyword) {
 
 async function listVacant(db = pool) {
   const { rows } = await db.query(
-    'SELECT id, kode_kamar, harga_sewa FROM rooms WHERE status = $1 ORDER BY kode_kamar',
+    'SELECT id, kode_kamar, harga_sewa, keterangan FROM rooms WHERE status = $1 ORDER BY kode_kamar',
     [ROOM_STATUS.VACANT]
   );
   return rows;

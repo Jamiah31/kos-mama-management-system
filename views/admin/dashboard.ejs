@@ -9,21 +9,78 @@
         <h1>Selamat datang, <%= currentUser.nama %></h1>
       </div>
     </div>
+
     <div class="stats">
-      <div class="card stat">
+      <a class="card stat" href="/admin/rooms">
         <p class="muted">Kamar terisi</p>
         <p class="num"><%= summary.rooms.terisi %> <span class="muted">/ <%= summary.rooms.total %></span></p>
-      </div>
-      <div class="card stat">
+        <p class="muted"><%= summary.rooms.kosong %> kamar kosong</p>
+      </a>
+      <a class="card stat" href="/admin/tenants">
         <p class="muted">Penghuni aktif</p>
         <p class="num"><%= summary.tenants %></p>
-      </div>
+      </a>
       <a class="card stat" href="/admin/accounts/pending">
         <p class="muted">Akun menunggu konfirmasi</p>
         <p class="num"><%= summary.pending %></p>
       </a>
+      <a class="card stat" href="/admin/bills?status=belum">
+        <p class="muted">Tagihan belum dibayar</p>
+        <p class="num"><%= summary.unpaidBills %></p>
+        <% if (summary.overdueCount > 0) { %>
+          <p class="muted"><span class="badge badge-late"><%= summary.overdueCount %> terlambat</span></p>
+        <% } %>
+      </a>
     </div>
-    <p class="muted" style="margin-top:24px">Ringkasan tagihan, keluhan, dan keuangan menyusul seiring fitur dibuat.</p>
+
+    <div class="row" style="margin-top:20px">
+      <div class="card" style="flex:2 1 460px;min-width:0">
+        <div class="toolbar">
+          <h2 style="font-size:18px">Tagihan melewati jatuh tempo</h2>
+          <a class="btn btn-outline btn-sm" href="/admin/bills?status=terlambat">Lihat semua</a>
+        </div>
+        <% if (summary.overdueBills.length === 0) { %>
+          <p class="muted">Tidak ada tagihan yang melewati jatuh tempo.</p>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <tr><th>Penghuni</th><th>Periode</th><th>Jatuh tempo</th><th>Nominal</th><th></th></tr>
+              <% summary.overdueBills.forEach(b => { %>
+                <tr>
+                  <td><b><%= b.penghuni %></b><span class="cell-sub">Kamar <%= b.kode_kamar %></span></td>
+                  <td><%= b.periode %></td>
+                  <td><span class="badge badge-late"><%= tanggal(b.tanggal_jatuh_tempo) %></span></td>
+                  <td><%= rupiah(b.nominal) %></td>
+                  <td><a class="btn btn-sm" href="/admin/bills?status=terlambat&pilih=<%= b.id %>">Catat</a></td>
+                </tr>
+              <% }) %>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card" style="flex:1 1 320px;min-width:0">
+        <div class="toolbar">
+          <h2 style="font-size:18px">Pembayaran terbaru</h2>
+          <a class="btn-link" href="/admin/payments">Semua riwayat</a>
+        </div>
+        <% if (summary.recentPayments.length === 0) { %>
+          <p class="muted">Belum ada pembayaran yang tercatat.</p>
+        <% } else { %>
+          <% summary.recentPayments.forEach(p => { %>
+            <div style="padding:10px 0;border-bottom:1px solid var(--faint);display:flex;justify-content:space-between;gap:8px;align-items:center">
+              <div>
+                <b><%= p.penghuni %></b>
+                <span class="cell-sub">Kamar <%= p.kode_kamar %> &middot; <%= tanggal(p.tanggal_pembayaran) %> (<%= p.metode %>)</span>
+              </div>
+              <b><%= rupiah(p.nominal) %></b>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+
+    <p class="muted" style="margin-top:24px">Ringkasan keluhan, maintenance, inventaris, dan keuangan menyusul pada tahap berikutnya.</p>
   </main>
 </div>
 <%- include('../partials/foot') %>

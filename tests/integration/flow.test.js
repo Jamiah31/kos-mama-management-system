@@ -1,12 +1,22 @@
 // Menguji alur lengkap lewat HTTP dengan repository palsu (tanpa database).
 jest.mock('../../src/repositories/userRepository');
 jest.mock('../../src/repositories/roomRepository');
+jest.mock('../../src/repositories/tenantRepository');
+jest.mock('../../src/repositories/rentalRepository');
+jest.mock('../../src/repositories/billRepository');
+jest.mock('../../src/repositories/paymentRepository');
+jest.mock('../../src/repositories/kosProfileRepository');
 
 const bcrypt = require('bcrypt');
 const request = require('supertest');
 const app = require('../../src/app');
 const userRepository = require('../../src/repositories/userRepository');
 const roomRepository = require('../../src/repositories/roomRepository');
+const tenantRepository = require('../../src/repositories/tenantRepository');
+const rentalRepository = require('../../src/repositories/rentalRepository');
+const billRepository = require('../../src/repositories/billRepository');
+const paymentRepository = require('../../src/repositories/paymentRepository');
+const kosProfileRepository = require('../../src/repositories/kosProfileRepository');
 
 const tokenFrom = (html) => /name="_csrf" value="([0-9a-f]+)"/.exec(html)[1];
 
@@ -27,6 +37,17 @@ beforeEach(() => {
   roomRepository.listWithOccupant.mockResolvedValue([
     { id: 1, kode_kamar: 'A-01', harga_sewa: '850000.00', status: 'Kosong', penghuni: null },
   ]);
+  tenantRepository.findByUserId.mockResolvedValue({
+    id: 1, user_id: 1, nama: 'Pengguna Uji', email: 'uji@kos.com', status_akun: 'Aktif', kontak: '0812345678', status: 'Aktif',
+  });
+  rentalRepository.listByTenant.mockResolvedValue([]);
+  billRepository.listByTenant.mockResolvedValue([]);
+  billRepository.countUnpaid.mockResolvedValue(0);
+  billRepository.countOverdue.mockResolvedValue(0);
+  billRepository.list.mockResolvedValue([]);
+  paymentRepository.list.mockResolvedValue([]);
+  paymentRepository.listByTenant.mockResolvedValue([]);
+  kosProfileRepository.get.mockResolvedValue({ nama_kos: 'Kos Mama' });
 });
 
 describe('Alur Admin', () => {

@@ -3,6 +3,7 @@ const tenantRepository = require('../repositories/tenantRepository');
 const rentalRepository = require('../repositories/rentalRepository');
 const { ACCOUNT_STATUS, TENANT_STATUS } = require('../constants');
 const { AppError, NotFoundError } = require('../utils/errors');
+const { isUniqueViolation } = require('../utils/dbErrors');
 const { withTransaction } = require('../utils/transaction');
 
 const search = (keyword) => tenantRepository.search(keyword);
@@ -14,21 +15,29 @@ async function getDetail(id) {
   return { tenant, rentals };
 }
 
+// Email dipakai untuk login, jadi hanya Admin yang boleh mengubahnya (penghuni mengajukan lewat pengelola).
 async function updateProfile(id, data) {
-  const found = await withTransaction((client) =>
-    tenantRepository.updateProfile(
-      id,
-      {
-        nama: data.nama,
-        kontak: data.kontak,
-        alamatAsal: data.alamat_asal || null,
-        namaWali: data.nama_wali || null,
-        kontakWali: data.kontak_wali || null,
-        hubunganWali: data.hubungan_wali || null,
-      },
-      client
-    )
-  );
+  let found;
+  try {
+    found = await withTransaction((client) =>
+      tenantRepository.updateProfile(
+        id,
+        {
+          nama: data.nama,
+          email: data.email.toLowerCase(),
+          kontak: data.kontak,
+          alamatAsal: data.alamat_asal || null,
+          namaWali: data.nama_wali || null,
+          kontakWali: data.kontak_wali || null,
+          hubunganWali: data.hubungan_wali || null,
+        },
+        client
+      )
+    );
+  } catch (err) {
+    if (isUniqueViolation(err)) throw new AppError('Email sudah dipakai akun lain.', 409);
+    throw err;
+  }
   if (!found) throw new NotFoundError('Penghuni tidak ditemukan.');
 }
 

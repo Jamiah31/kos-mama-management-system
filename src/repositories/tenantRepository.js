@@ -30,6 +30,11 @@ async function findById(id, db = pool) {
   return rows[0] || null;
 }
 
+async function findByUserId(userId, db = pool) {
+  const { rows } = await db.query(`${SELECT_TENANT} WHERE t.user_id = $1`, [userId]);
+  return rows[0] || null;
+}
+
 async function findByIdForUpdate(id, db) {
   const { rows } = await db.query(`${SELECT_TENANT} WHERE t.id = $1 FOR UPDATE OF t`, [id]);
   return rows[0] || null;
@@ -51,7 +56,7 @@ async function listAvailableForRental(db = pool) {
 async function updateProfile(id, data, db) {
   const { rows } = await db.query('SELECT user_id FROM tenants WHERE id = $1', [id]);
   if (!rows[0]) return false;
-  await db.query('UPDATE users SET nama = $2 WHERE id = $1', [rows[0].user_id, data.nama]);
+  await db.query('UPDATE users SET nama = $2, email = $3 WHERE id = $1', [rows[0].user_id, data.nama, data.email]);
   await db.query(
     `UPDATE tenants SET kontak = $2, alamat_asal = $3, nama_wali = $4, kontak_wali = $5, hubungan_wali = $6
      WHERE id = $1`,
@@ -77,5 +82,5 @@ async function hasActiveRental(tenantId, db) {
 }
 
 module.exports = {
-  search, findById, findByIdForUpdate, listAvailableForRental, updateProfile, setStatus, hasActiveRental,
+  search, findById, findByUserId, findByIdForUpdate, listAvailableForRental, updateProfile, setStatus, hasActiveRental,
 };

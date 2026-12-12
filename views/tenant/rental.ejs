@@ -1,0 +1,67 @@
+<%- include('../partials/head') %>
+<div class="app">
+  <%- include('../partials/sidebar-tenant', { active: 'Informasi Sewa' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Portal penghuni</p>
+        <h1>Informasi Sewa</h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:1 1 380px">
+        <h2 style="font-size:17px;margin-bottom:8px">Sewa aktif</h2>
+        <% if (activeRental) { %>
+          <table>
+            <tr><th>Kamar</th><td><b><%= activeRental.kode_kamar %></b></td></tr>
+            <tr><th>Tanggal masuk</th><td><%= tanggal(activeRental.tanggal_masuk) %></td></tr>
+            <tr><th>Nominal sewa</th><td><%= rupiah(activeRental.nominal_sewa) %> / bulan</td></tr>
+            <tr><th>Jatuh tempo</th><td>Tanggal <%= activeRental.hari_jatuh_tempo %> setiap bulan</td></tr>
+            <tr><th>Status</th><td><span class="badge badge-ok"><%= activeRental.status %></span></td></tr>
+          </table>
+          <p class="muted" style="margin-top:12px">Sewa dibayar sebulan sekali tanpa uang jaminan. Jika tanggal 29–31 tidak ada pada suatu bulan, jatuh tempo menyesuaikan hari terakhir bulan tersebut.</p>
+        <% } else { %>
+          <p class="muted">Anda belum memiliki sewa aktif saat ini. Hubungi pengelola kos untuk penempatan kamar.</p>
+        <% } %>
+      </div>
+
+      <div class="card" style="flex:1 1 320px">
+        <h2 style="font-size:17px;margin-bottom:8px">Data diri</h2>
+        <table>
+          <tr><th>Nama</th><td><%= tenant.nama %></td></tr>
+          <tr><th>Email</th><td><%= tenant.email %></td></tr>
+          <tr><th>Nomor HP</th><td><%= tenant.kontak %></td></tr>
+          <tr><th>Alamat asal</th><td><%= tenant.alamat_asal || '-' %></td></tr>
+          <tr><th>Wali</th><td><%= tenant.nama_wali ? tenant.nama_wali + (tenant.hubungan_wali ? ' (' + tenant.hubungan_wali + ')' : '') : '-' %></td></tr>
+        </table>
+        <p class="muted" style="margin-top:12px">Perubahan data atau email akun dilakukan melalui konfirmasi Admin/pengelola.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2 style="font-size:17px;margin-bottom:8px">Riwayat sewa</h2>
+      <% if (rentals.length === 0) { %>
+        <p class="muted">Belum ada riwayat sewa.</p>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Kamar</th><th>Tanggal masuk</th><th>Tanggal berakhir</th><th>Nominal / bulan</th><th>Jatuh tempo</th><th>Status</th></tr>
+            <% rentals.forEach(r => { %>
+              <tr>
+                <td><b><%= r.kode_kamar %></b></td>
+                <td><%= tanggal(r.tanggal_masuk) %></td>
+                <td><%= r.tanggal_akhir ? tanggal(r.tanggal_akhir) : '-' %></td>
+                <td><%= rupiah(r.nominal_sewa) %></td>
+                <td>Tgl <%= r.hari_jatuh_tempo %></td>
+                <td><span class="badge <%= r.status === 'Aktif' ? 'badge-ok' : '' %>"><%= r.status %></span></td>
+              </tr>
+            <% }) %>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>
