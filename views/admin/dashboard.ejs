@@ -1,86 +1,123 @@
 <%- include('../partials/head') %>
-<div class="app">
+<div class="app admin-dashboard">
   <%- include('../partials/sidebar-admin', { active: 'Dashboard' }) %>
   <main class="main">
     <%- include('../partials/flash') %>
-    <div class="page-head">
-      <div>
-        <p class="eyebrow">Dashboard Admin</p>
-        <h1>Selamat datang, <%= currentUser.nama %></h1>
-      </div>
-    </div>
+    <header class="dashboard-heading">
+      <p class="eyebrow">Dashboard Admin</p>
+      <h1>Selamat <%= greeting %>, <em>Ibu <%= currentUser.nama %></em></h1>
+    </header>
 
-    <div class="stats">
-      <a class="card stat" href="/admin/rooms">
-        <p class="muted">Kamar terisi</p>
-        <p class="num"><%= summary.rooms.terisi %> <span class="muted">/ <%= summary.rooms.total %></span></p>
-        <p class="muted"><%= summary.rooms.kosong %> kamar kosong</p>
+    <section class="dashboard-kpis" aria-label="Ringkasan kos">
+      <a class="dashboard-kpi" href="/admin/rooms">
+        <span>Kamar terisi</span><strong><%= summary.rooms.terisi %><small> / <%= summary.rooms.total %></small></strong>
       </a>
-      <a class="card stat" href="/admin/tenants">
-        <p class="muted">Penghuni aktif</p>
-        <p class="num"><%= summary.tenants %></p>
+      <a class="dashboard-kpi" href="/admin/tenants">
+        <span>Penghuni aktif</span><strong><%= summary.tenants %></strong>
       </a>
-      <a class="card stat" href="/admin/accounts/pending">
-        <p class="muted">Akun menunggu konfirmasi</p>
-        <p class="num"><%= summary.pending %></p>
+      <a class="dashboard-kpi" href="/admin/bills?status=belum">
+        <span>Tagihan belum dibayar</span><strong class="<%= summary.overdueCount ? 'has-alert' : '' %>"><%= summary.unpaidBills %></strong>
       </a>
-      <a class="card stat" href="/admin/bills?status=belum">
-        <p class="muted">Tagihan belum dibayar</p>
-        <p class="num"><%= summary.unpaidBills %></p>
-        <% if (summary.overdueCount > 0) { %>
-          <p class="muted"><span class="badge badge-late"><%= summary.overdueCount %> terlambat</span></p>
-        <% } %>
+      <a class="dashboard-kpi" href="/admin/complaints">
+        <span>Keluhan diproses</span><strong><%= summary.complaints.diproses || 0 %></strong>
       </a>
-    </div>
+    </section>
 
-    <div class="row" style="margin-top:20px">
-      <div class="card" style="flex:2 1 460px;min-width:0">
-        <div class="toolbar">
-          <h2 style="font-size:18px">Tagihan melewati jatuh tempo</h2>
-          <a class="btn btn-outline btn-sm" href="/admin/bills?status=terlambat">Lihat semua</a>
-        </div>
-        <% if (summary.overdueBills.length === 0) { %>
-          <p class="muted">Tidak ada tagihan yang melewati jatuh tempo.</p>
-        <% } else { %>
-          <div class="table-wrap">
-            <table>
-              <tr><th>Penghuni</th><th>Periode</th><th>Jatuh tempo</th><th>Nominal</th><th></th></tr>
-              <% summary.overdueBills.forEach(b => { %>
-                <tr>
-                  <td><b><%= b.penghuni %></b><span class="cell-sub">Kamar <%= b.kode_kamar %></span></td>
-                  <td><%= b.periode %></td>
-                  <td><span class="badge badge-late"><%= tanggal(b.tanggal_jatuh_tempo) %></span></td>
-                  <td><%= rupiah(b.nominal) %></td>
-                  <td><a class="btn btn-sm" href="/admin/bills?status=terlambat&pilih=<%= b.id %>">Catat</a></td>
-                </tr>
-              <% }) %>
-            </table>
+    <div class="dashboard-columns">
+      <div class="dashboard-main-column">
+        <section class="dashboard-section" aria-labelledby="overdueTitle">
+          <div class="dashboard-section-heading">
+            <h2 id="overdueTitle">Tagihan lewat jatuh tempo</h2>
+            <% if (summary.overdueCount > 0) { %><span class="dashboard-alert-count"><%= summary.overdueCount %> terlambat</span><% } %>
           </div>
-        <% } %>
+          <% if (!summary.overdueBills.length) { %>
+            <p class="dashboard-empty">Tidak ada tagihan yang melewati jatuh tempo.</p>
+          <% } else { %>
+            <div class="overdue-list">
+              <% summary.overdueBills.forEach((bill) => { %>
+                <article class="overdue-row">
+                  <div class="overdue-tenant"><strong><%= bill.penghuni %></strong><span>Kamar <%= bill.kode_kamar %></span></div>
+                  <time datetime="<%= String(bill.tanggal_jatuh_tempo).slice(0, 10) %>"><%= tanggal(bill.tanggal_jatuh_tempo) %></time>
+                  <strong class="overdue-amount"><%= rupiah(bill.nominal) %></strong>
+                  <a class="btn btn-outline btn-sm" href="<%= bill.reminderUrl %>" target="_blank" rel="noopener noreferrer">Ingatkan</a>
+                </article>
+              <% }) %>
+            </div>
+            <a class="dashboard-more" href="/admin/bills?status=terlambat">Lihat semua tagihan terlambat <span aria-hidden="true">→</span></a>
+          <% } %>
+        </section>
+
+        <section class="dashboard-section activity-section" aria-labelledby="activityTitle">
+          <h2 id="activityTitle">Aktivitas terbaru</h2>
+          <% if (!summary.activities.length) { %>
+            <p class="dashboard-empty">Belum ada aktivitas terbaru.</p>
+          <% } else { %>
+            <ul class="activity-list">
+              <% summary.activities.forEach((activity) => { %>
+                <li>
+                  <time datetime="<%= String(activity.date).slice(0, 10) %>"><%= tanggal(activity.date) %></time>
+                  <% if (activity.type === 'payment') { %>
+                    <span>Pembayaran <strong><%= activity.data.penghuni %></strong> <%= rupiah(activity.data.nominal) %> dicatat.</span>
+                  <% } else if (activity.type === 'announcement') { %>
+                    <span>Pengumuman <strong>“<%= activity.data.judul %>”</strong> dipublikasikan.</span>
+                  <% } else { %>
+                    <span>Keluhan baru: <strong><%= activity.data.judul %></strong> dari <%= activity.data.penghuni %>.</span>
+                  <% } %>
+                </li>
+              <% }) %>
+            </ul>
+          <% } %>
+        </section>
       </div>
 
-      <div class="card" style="flex:1 1 320px;min-width:0">
-        <div class="toolbar">
-          <h2 style="font-size:18px">Pembayaran terbaru</h2>
-          <a class="btn-link" href="/admin/payments">Semua riwayat</a>
-        </div>
-        <% if (summary.recentPayments.length === 0) { %>
-          <p class="muted">Belum ada pembayaran yang tercatat.</p>
-        <% } else { %>
-          <% summary.recentPayments.forEach(p => { %>
-            <div style="padding:10px 0;border-bottom:1px solid var(--faint);display:flex;justify-content:space-between;gap:8px;align-items:center">
-              <div>
-                <b><%= p.penghuni %></b>
-                <span class="cell-sub">Kamar <%= p.kode_kamar %> &middot; <%= tanggal(p.tanggal_pembayaran) %> (<%= p.metode %>)</span>
-              </div>
-              <b><%= rupiah(p.nominal) %></b>
-            </div>
-          <% }) %>
-        <% } %>
-      </div>
+      <aside class="dashboard-side-column">
+        <section class="finance-card" aria-labelledby="financeTitle">
+          <p class="eyebrow" id="financeTitle">Keuangan bulan ini</p>
+          <div class="finance-line"><span>Pemasukan</span><strong><%= rupiah(summary.finance.pemasukan) %></strong></div>
+          <div class="finance-meter income-meter" aria-hidden="true"><span style="width:<%= Math.max(summary.finance.pemasukan, summary.finance.pengeluaran) ? (summary.finance.pemasukan / Math.max(summary.finance.pemasukan, summary.finance.pengeluaran) * 100) : 0 %>%"></span></div>
+          <div class="finance-line"><span>Pengeluaran</span><strong><%= rupiah(summary.finance.pengeluaran) %></strong></div>
+          <div class="finance-meter expense-meter" aria-hidden="true"><span style="width:<%= Math.max(summary.finance.pemasukan, summary.finance.pengeluaran) ? (summary.finance.pengeluaran / Math.max(summary.finance.pemasukan, summary.finance.pengeluaran) * 100) : 0 %>%"></span></div>
+          <div class="finance-balance"><span>Saldo bersih</span><strong><%= rupiah(summary.finance.saldoBersih) %></strong></div>
+          <a class="dashboard-more" href="/admin/finance">Lihat laporan keuangan <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="pending-card" aria-labelledby="pendingTitle">
+          <div class="dashboard-section-heading">
+            <h2 id="pendingTitle">Menunggu konfirmasi</h2>
+            <% if (summary.pending > 0) { %><span class="dashboard-alert-count"><%= summary.pending %></span><% } %>
+          </div>
+          <% if (!summary.pendingAccounts.length) { %>
+            <p class="dashboard-empty">Tidak ada pendaftar yang menunggu.</p>
+          <% } else { %>
+            <% summary.pendingAccounts.forEach((account) => { %>
+              <article class="pending-person">
+                <strong><%= account.nama %></strong>
+                <span><%= account.email %></span>
+                <small>Mendaftar <%= tanggal(account.created_at) %></small>
+                <div class="pending-actions">
+                  <form method="post" action="/admin/accounts/<%= account.id %>/approve">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-sm" type="submit">Setujui</button>
+                  </form>
+                  <form method="post" action="/admin/accounts/<%= account.id %>/reject">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-outline btn-sm" type="submit">Tolak</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+            <a class="dashboard-more" href="/admin/accounts/pending">Semua pendaftar <span aria-hidden="true">→</span></a>
+          <% } %>
+        </section>
+      </aside>
     </div>
 
-    <p class="muted" style="margin-top:24px">Ringkasan keluhan, maintenance, inventaris, dan keuangan menyusul pada tahap berikutnya.</p>
+    <section class="dashboard-ops" aria-label="Ringkasan operasional lainnya">
+      <a href="/admin/complaints"><strong><%= summary.complaints.baru || 0 %></strong><span>keluhan baru</span></a>
+      <a href="/admin/maintenance"><strong><%= (summary.maintenance.direncanakan || 0) + (summary.maintenance.dikerjakan || 0) %></strong><span>maintenance berjalan</span></a>
+      <a href="/admin/inventory"><strong><%= summary.inventory.perlu_perhatian || 0 %></strong><span>inventaris perlu perhatian</span></a>
+      <a href="/admin/rooms"><strong><%= summary.rooms.kosong %></strong><span>kamar kosong</span></a>
+    </section>
   </main>
 </div>
 <%- include('../partials/foot') %>

@@ -106,7 +106,7 @@ async function getFormOptions() {
   return { rooms, inventories, complaints };
 }
 
-function create(data, adminId, now = new Date()) {
+async function create(data, adminId, now = new Date()) {
   const payload = normalizePayload(data, now);
   return withTransaction(async (client) => {
     await validateRelations(payload, client);
@@ -116,7 +116,7 @@ function create(data, adminId, now = new Date()) {
   });
 }
 
-function update(id, data, adminId, now = new Date()) {
+async function update(id, data, adminId, now = new Date()) {
   const payload = normalizePayload(data, now);
   return withTransaction(async (client) => {
     const existing = await maintenanceRepository.findByIdForUpdate(id, client);

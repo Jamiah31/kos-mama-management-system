@@ -10,7 +10,11 @@ const index = asyncHandler(async (req, res) => {
   const status = STATUSES.includes(req.query.status) ? req.query.status : 'semua';
   const periode = parsePeriodInput(req.query.periode) || currentPeriod();
 
-  const [bills, profile] = await Promise.all([billService.list({ status, periode }), kosProfileService.get()]);
+  const [bills, profile, billRecap] = await Promise.all([
+    billService.list({ status, periode }),
+    kosProfileService.get(),
+    billService.getPeriodRecap(periode),
+  ]);
   const rows = bills.map((bill) => ({
     ...bill,
     waLink: bill.status === 'Belum Dibayar' ? billService.reminderLink(bill, profile) : null,
@@ -29,6 +33,7 @@ const index = asyncHandler(async (req, res) => {
   res.render('admin/bills', {
     title: 'Tagihan',
     bills: rows,
+    billRecap,
     selected,
     status,
     periodeValue: periodInput(periode),

@@ -1,113 +1,120 @@
 <%- include('../partials/head') %>
-<% const overdueCount = unpaidBills.filter((b) => b.terlambat).length; %>
-<div class="app">
+<div class="app tenant-dashboard">
   <%- include('../partials/sidebar-tenant', { active: 'Beranda' }) %>
   <main class="main">
     <%- include('../partials/flash') %>
-    <div class="page-head">
-      <div>
-        <p class="eyebrow">Portal penghuni</p>
-        <h1>Halo, <%= currentUser.nama %></h1>
-      </div>
-    </div>
+    <header class="tenant-dashboard-heading">
+      <p class="eyebrow">Portal penghuni</p>
+      <h1>Halo, <em><%= currentUser.nama %></em></h1>
+    </header>
 
-    <div class="stats">
-      <a class="card stat" href="/tenant/rental">
-        <p class="muted">Kamar saat ini</p>
-        <% if (activeRental) { %>
-          <p class="num">Kamar <%= activeRental.kode_kamar %></p>
-          <p class="muted"><%= rupiah(activeRental.nominal_sewa) %> / bulan</p>
-        <% } else { %>
-          <p class="num">-</p>
-          <p class="muted">Belum ada sewa aktif</p>
-        <% } %>
-      </a>
-      <a class="card stat" href="/tenant/bills">
-        <p class="muted">Tagihan belum dibayar</p>
-        <p class="num"><%= unpaidBills.length %></p>
-        <p class="muted">
-          <% if (overdueCount > 0) { %>
-            <span class="badge badge-late"><%= overdueCount %> terlambat</span>
-          <% } else if (unpaidBills.length > 0) { %>
-            Total <%= rupiah(unpaidTotal) %>
+    <section class="tenant-bill-hero" aria-label="Ringkasan tagihan dan rekening pembayaran">
+      <div class="tenant-bill-summary">
+        <% if (spotlightBill) { %>
+          <p class="eyebrow">Tagihan <%= spotlightBill.periode %></p>
+          <p class="tenant-bill-amount"><%= rupiah(spotlightBill.nominal) %></p>
+          <p class="tenant-bill-due">Jatuh tempo <%= tanggal(spotlightBill.tanggal_jatuh_tempo) %></p>
+          <% if (spotlightBill.terlambat) { %>
+            <span class="badge badge-late">Terlambat</span>
           <% } else { %>
-            Semua tagihan lunas
+            <span class="tenant-unpaid-badge">Belum dibayar</span>
           <% } %>
-        </p>
-      </a>
-      <a class="card stat" href="/tenant/payments">
-        <p class="muted">Riwayat pembayaran</p>
-        <p class="num"><%= recentPayments.length %></p>
-        <p class="muted">Lihat catatan &amp; bukti</p>
-      </a>
-    </div>
-
-    <div class="row" style="margin-top:20px">
-      <div class="card" style="flex:2 1 480px;min-width:0">
-        <div class="toolbar">
-          <h2 style="font-size:18px">Tagihan perlu dibayar</h2>
-          <a class="btn btn-outline btn-sm" href="/tenant/bills">Semua tagihan</a>
-        </div>
-        <% if (unpaidBills.length === 0) { %>
-          <p class="muted">
-            <%= activeRental ? 'Tidak ada tagihan yang belum dibayar saat ini.' : 'Informasi tagihan akan tampil setelah pengelola membuatkan sewa untuk Anda.' %>
+        <% } else { %>
+          <p class="eyebrow">Status tagihan</p>
+          <p class="tenant-bill-clear"><%= bills.length ? 'Semua tagihan Anda lunas' : 'Belum ada tagihan' %></p>
+          <p class="tenant-bill-due">
+            <% if (bills.length) { %>Tidak ada tagihan yang belum dibayar.<% }
+            else if (activeRental) { %>Informasi tagihan akan tampil setelah dibuat oleh pengelola.<% }
+            else { %>Informasi tagihan akan tampil setelah sewa dibuat.<% } %>
           </p>
+        <% } %>
+        <a class="tenant-bill-link" href="/tenant/bills">Lihat semua tagihan <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="tenant-bank-card">
+        <% if (bank.lengkap) { %>
+          <p class="eyebrow">Transfer ke</p>
+          <strong class="tenant-bank-name"><%= bank.namaBank %></strong>
+          <p class="tenant-bank-number"><%= bank.noRekening %></p>
+          <p class="tenant-bank-owner">a.n. <%= bank.atasNama %></p>
+          <p class="tenant-bank-note">Pembayaran dilakukan langsung kepada pemilik dan dicatat oleh Admin.</p>
         <% } else { %>
-          <div class="table-wrap">
-            <table>
-              <tr><th>Periode</th><th>Jatuh tempo</th><th>Nominal</th><th>Status</th></tr>
-              <% unpaidBills.forEach(b => { %>
-                <tr>
-                  <td><b><%= b.periode %></b><span class="cell-sub">Kamar <%= b.kode_kamar %></span></td>
-                  <td><%= tanggal(b.tanggal_jatuh_tempo) %></td>
-                  <td><%= rupiah(b.nominal) %></td>
-                  <td>
-                    <% if (b.terlambat) { %><span class="badge badge-late">Terlambat</span>
-                    <% } else { %><span class="badge">Belum dibayar</span><% } %>
-                  </td>
-                </tr>
-              <% }) %>
-            </table>
-          </div>
+          <p class="eyebrow">Informasi pembayaran</p>
+          <strong class="tenant-bank-name">Rekening belum tersedia</strong>
+          <p class="tenant-bank-note">Hubungi pengelola untuk mengetahui cara pembayaran tagihan Anda.</p>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="tenant-overview-grid" aria-label="Ringkasan kamar dan aktivitas">
+      <% if (activeRental) { %>
+        <a class="tenant-room-card" href="/tenant/rental">
+          <img src="/img/fotokamar.jpg" alt="Foto ilustrasi kamar kos">
+          <span class="tenant-room-details">
+            <span class="tenant-room-code">Kamar <%= activeRental.kode_kamar %></span>
+            <span class="tenant-room-since">Aktif sejak <%= tanggal(activeRental.tanggal_masuk) %></span>
+          </span>
+        </a>
+      <% } else { %>
+        <a class="tenant-room-card tenant-room-empty" href="/tenant/rental">
+          <span class="eyebrow">Informasi sewa</span>
+          <strong>Belum ada sewa aktif</strong>
+          <span>Lihat informasi sewa Anda <span aria-hidden="true">→</span></span>
+        </a>
+      <% } %>
+
+      <div class="tenant-activity-stack">
+        <a class="tenant-activity-card" href="/tenant/complaints">
+          <span class="eyebrow">Keluhan aktif</span>
+          <strong class="tenant-activity-number"><%= activeComplaintCount %></strong>
+          <% if (latestActiveComplaint) { %>
+            <span class="tenant-activity-description">Status: <b><%= latestActiveComplaint.status %></b></span>
+            <span class="tenant-activity-title"><%= latestActiveComplaint.judul %></span>
+          <% } else { %>
+            <span class="tenant-activity-description">Tidak ada keluhan yang sedang ditangani.</span>
+          <% } %>
+        </a>
+
+        <a class="tenant-activity-card" href="/tenant/payments">
+          <span class="eyebrow">Pembayaran terakhir</span>
+          <% if (latestPayment) { %>
+            <strong class="tenant-payment-date"><%= tanggal(latestPayment.tanggal_pembayaran) %></strong>
+            <span class="tenant-activity-description">Status: <b><%= latestPayment.status %></b></span>
+          <% } else { %>
+            <strong class="tenant-payment-date">Belum ada pembayaran</strong>
+            <span class="tenant-activity-description">Riwayat pembayaran Anda akan tampil di sini.</span>
+          <% } %>
+        </a>
+      </div>
+    </section>
+
+    <section class="tenant-lower-grid" aria-label="Pengumuman dan bantuan">
+      <div class="tenant-announcement-block">
+        <div class="tenant-section-heading">
+          <p class="eyebrow">Pengumuman terbaru</p>
+          <a href="/tenant/announcements">Semua pengumuman <span aria-hidden="true">→</span></a>
+        </div>
+        <% if (announcements.length === 0) { %>
+          <p class="tenant-empty-copy">Belum ada pengumuman terbaru.</p>
+        <% } else { %>
+          <% announcements.slice(0, 1).forEach((announcement) => { %>
+            <article class="tenant-announcement">
+              <div class="tenant-announcement-heading">
+                <h2><%= announcement.judul %></h2>
+                <time datetime="<%= String(announcement.tanggal_publikasi || announcement.created_at).slice(0, 10) %>"><%= tanggal(announcement.tanggal_publikasi || announcement.created_at) %></time>
+              </div>
+              <p><%= announcement.isi.length > 160 ? announcement.isi.slice(0, 160) + '...' : announcement.isi %></p>
+            </article>
+          <% }) %>
         <% } %>
       </div>
 
-      <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px">
-        <div class="card" style="background:var(--soft)">
-          <p class="eyebrow" style="font-size:11px">Rekening pembayaran pemilik</p>
-          <% if (bank.lengkap) { %>
-            <p style="margin-top:8px"><%= bank.namaBank %></p>
-            <p style="font:600 20px Poppins,sans-serif"><%= bank.noRekening %></p>
-            <p class="muted">a.n. <%= bank.atasNama %></p>
-            <p class="muted" style="margin-top:10px">Pembayaran dilakukan secara tunai atau transfer langsung ke pemilik, lalu dicatat oleh Admin.</p>
-          <% } else { %>
-            <p class="muted" style="margin-top:8px">Informasi rekening pemilik belum diisi. Hubungi pengelola kos untuk konfirmasi pembayaran.</p>
-          <% } %>
-        </div>
-
-        <div class="card">
-          <div class="toolbar" style="margin-bottom:8px">
-            <h2 style="font-size:17px">Pembayaran terakhir</h2>
-            <a class="btn-link" href="/tenant/payments">Lihat semua</a>
-          </div>
-          <% if (recentPayments.length === 0) { %>
-            <p class="muted">Belum ada pembayaran yang tercatat.</p>
-          <% } else { %>
-            <% recentPayments.slice(0, 3).forEach(p => { %>
-              <div style="padding:10px 0;border-bottom:1px solid var(--faint);display:flex;justify-content:space-between;gap:8px;align-items:center">
-                <div>
-                  <b><%= rupiah(p.nominal) %></b>
-                  <span class="cell-sub"><%= tanggal(p.tanggal_pembayaran) %> &middot; <%= p.metode %></span>
-                </div>
-                <span class="badge <%= p.status === 'Valid' ? 'badge-ok' : 'badge-late' %>"><%= p.status %></span>
-              </div>
-            <% }) %>
-          <% } %>
-        </div>
-      </div>
-    </div>
-
-    <p class="muted" style="margin-top:20px">Fitur Keluhan Saya dan Pengumuman akan tersedia pada pembaruan berikutnya.</p>
+      <aside class="tenant-help-card">
+        <strong>Ada kendala?</strong>
+        <p>Laporkan masalah air, listrik, lampu, atau Wi-Fi. Anda dapat menyertakan foto.</p>
+        <a class="btn btn-sm" href="/tenant/complaints">Ajukan keluhan</a>
+      </aside>
+    </section>
   </main>
 </div>
 <%- include('../partials/foot') %>

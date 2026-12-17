@@ -30,6 +30,31 @@ async function listByInventory(inventoryId) {
   return rows;
 }
 
+// Daftar maintenance yang belum memiliki catatan pengeluaran (untuk mencegah duplikasi biaya).
+async function listWithoutExpense(db = pool) {
+  const { rows } = await db.query(
+    `SELECT m.id, m.judul, m.tanggal_lapor, m.status, m.biaya, r.kode_kamar
+     FROM maintenance m
+     LEFT JOIN rooms r ON r.id = m.room_id
+     LEFT JOIN expenses e ON e.maintenance_id = m.id
+     WHERE e.id IS NULL
+     ORDER BY m.tanggal_lapor DESC, m.id DESC`
+  );
+  return rows;
+}
+
+async function countSummary(db = pool) {
+  const { rows } = await db.query(
+    `SELECT
+       COUNT(*)::int AS total,
+       COUNT(*) FILTER (WHERE status = 'Direncanakan')::int AS direncanakan,
+       COUNT(*) FILTER (WHERE status = 'Dikerjakan')::int AS dikerjakan,
+       COUNT(*) FILTER (WHERE status = 'Selesai')::int AS selesai
+     FROM maintenance`
+  );
+  return rows[0];
+}
+
 async function findById(id, db = pool) {
   const { rows } = await db.query(`${SELECT_MAINTENANCE} WHERE m.id = $1`, [id]);
   return rows[0] || null;
@@ -74,4 +99,4 @@ async function update(id, data, db = pool) {
   return rows[0] || null;
 }
 
-module.exports = { list, listByInventory, findById, findByIdForUpdate, create, update };
+module.exports = { list, listByInventory, listWithoutExpense, countSummary, findById, findByIdForUpdate, create, update };

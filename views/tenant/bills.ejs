@@ -1,5 +1,5 @@
 <%- include('../partials/head') %>
-<div class="app">
+<div class="app tenant-bills-page">
   <%- include('../partials/sidebar-tenant', { active: 'Tagihan' }) %>
   <main class="main">
     <%- include('../partials/flash') %>
@@ -7,6 +7,7 @@
       <div>
         <p class="eyebrow">Portal penghuni</p>
         <h1>Tagihan Saya</h1>
+        <p class="tenant-bills-intro">Bayar langsung kepada pemilik melalui transfer atau tunai. Setelah pembayaran diterima, Admin akan memperbarui status tagihan Anda.</p>
       </div>
     </div>
 
@@ -38,20 +39,22 @@
         <% } %>
       </div>
 
-      <div class="card" style="flex:1 1 280px;background:var(--soft)">
-        <p class="eyebrow" style="font-size:11px">Informasi rekening pemilik</p>
+      <div class="card tenant-bill-payment-card">
+        <p class="eyebrow" style="font-size:11px">Cara membayar tagihan</p>
+        <p class="tenant-bill-payment-instructions">Lakukan pembayaran di luar aplikasi melalui transfer ke rekening ini atau secara tunai kepada pemilik kos.</p>
         <% if (bank.lengkap) { %>
           <p style="margin-top:10px"><%= bank.namaBank %></p>
-          <p style="font:600 20px Poppins,sans-serif"><%= bank.noRekening %></p>
+          <p class="number-display"><%= bank.noRekening %></p>
           <p class="muted">a.n. <%= bank.atasNama %></p>
         <% } else { %>
-          <p class="muted" style="margin-top:10px">Informasi rekening pemilik belum tersedia. Silakan tanyakan langsung ke pengelola kos.</p>
+        <p class="muted" style="margin-top:10px">Informasi rekening belum tersedia. Silakan hubungi pengelola untuk cara pembayaran.</p>
         <% } %>
         <hr style="border:0;border-top:1px solid var(--sage);margin:14px 0">
-        <p class="muted">Pembayaran dilakukan secara tunai atau transfer langsung kepada pemilik kos. Setelah diterima, Admin akan mencatat pembayaran dan memperbarui status tagihan Anda.</p>
+        <p class="muted">Simpan bukti transfer Anda. Jika Admin melampirkan bukti pembayaran pada pencatatan, bukti tersebut tersedia di riwayat pembayaran.</p>
         <% if (kontakWa) { %>
           <p class="muted" style="margin-top:8px">Kontak pengelola: <b><%= kontakWa %></b></p>
         <% } %>
+        <a class="btn btn-outline tenant-bill-history-link" href="/tenant/payments">Lihat riwayat &amp; bukti pembayaran</a>
       </div>
     </div>
   </main>

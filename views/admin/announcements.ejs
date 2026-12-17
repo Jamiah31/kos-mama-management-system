@@ -1,0 +1,91 @@
+<%- include('../partials/head') %>
+<% const value = (key, fallback) => (old[key] !== undefined ? old[key] : (fallback !== undefined && fallback !== null ? fallback : '')); %>
+<% const filters = [['semua', 'Semua'], ['dipublikasikan', 'Dipublikasikan'], ['draf', 'Draf']]; %>
+<div class="app admin-announcements-page">
+  <%- include('../partials/sidebar-admin', { active: 'Pengumuman' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Informasi untuk penghuni</p>
+        <h1>Pengumuman</h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card" style="flex:2 1 560px;min-width:0">
+        <div class="toolbar">
+          <div class="chips" role="group" aria-label="Filter status pengumuman">
+            <% filters.forEach(([key, label]) => { %>
+              <a class="chip<%= filter === key ? ' active' : '' %>" href="/admin/announcements?status=<%= key %>"><%= label %></a>
+            <% }) %>
+          </div>
+        </div>
+
+        <% if (items.length === 0) { %>
+          <p class="muted">Belum ada pengumuman untuk filter ini.</p>
+        <% } else { %>
+          <div class="announcement-list">
+            <% items.forEach(a => { %>
+              <article class="announcement-item<%= editing && Number(editing.id) === Number(a.id) ? ' selected' : '' %>">
+                <div class="announcement-item-meta">
+                  <time><%= a.tanggal_publikasi ? tanggal(a.tanggal_publikasi) : 'Tanggal belum ditentukan' %></time>
+                  <span class="badge <%= a.status === 'Dipublikasikan' ? 'badge-ok' : '' %>"><%= a.status %></span>
+                </div>
+                <div class="announcement-item-content">
+                  <b><%= a.judul %></b>
+                  <p><%= a.isi %></p>
+                </div>
+                <div class="announcement-row-actions">
+                  <a class="btn btn-outline btn-sm" href="/admin/announcements?status=<%= filter %>&edit=<%= a.id %>">Ubah</a>
+                  <form action="/admin/announcements/<%= a.id %>/delete" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-danger btn-sm">Hapus</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card" style="flex:1 1 320px">
+        <h2 style="font-size:17px"><%= editing ? 'Ubah pengumuman' : 'Buat pengumuman' %></h2>
+        <% if (errors.length) { %>
+          <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+        <% } %>
+        <form action="<%= editing ? '/admin/announcements/' + editing.id : '/admin/announcements' %>" method="POST" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <label for="judul">Judul pengumuman</label>
+          <input id="judul" name="judul" maxlength="150" placeholder="Contoh: Jadwal pembersihan toren air" value="<%= value('judul', editing && editing.judul) %>" required>
+
+          <label for="isi">Isi pengumuman</label>
+          <textarea id="isi" name="isi" maxlength="5000" placeholder="Tulis informasi yang perlu diketahui penghuni" required><%= value('isi', editing && editing.isi) %></textarea>
+
+          <div class="grid-2">
+            <div>
+              <label for="status">Status</label>
+              <select id="status" name="status" required>
+                <% statuses.forEach(s => { %>
+                  <option value="<%= s %>" <%= value('status', editing && editing.status ? editing.status : 'Dipublikasikan') === s ? 'selected' : '' %>><%= s %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div>
+              <label for="tanggal_publikasi">Tanggal publikasi (opsional)</label>
+              <input type="date" id="tanggal_publikasi" name="tanggal_publikasi" value="<%= value('tanggal_publikasi', editing && editing.tanggal_publikasi ? editing.tanggal_publikasi : todayInput) %>">
+            </div>
+          </div>
+          <p class="muted" style="margin-top:8px">Hanya pengumuman berstatus <b>Dipublikasikan</b> yang tampil di portal penghuni.</p>
+
+          <div class="actions" style="margin-top:18px">
+            <button class="btn"><%= editing ? 'Simpan perubahan' : 'Simpan pengumuman' %></button>
+            <% if (editing) { %><a class="btn btn-outline" href="/admin/announcements">Batal</a><% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

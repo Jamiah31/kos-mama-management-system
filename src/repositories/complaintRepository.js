@@ -38,6 +38,14 @@ async function listByTenant(tenantId) {
   return rows;
 }
 
+async function listRecent(limit = 5) {
+  const { rows } = await pool.query(
+    `${SELECT_COMPLAINT} ORDER BY c.created_at DESC, c.id DESC LIMIT $1`,
+    [limit]
+  );
+  return rows;
+}
+
 async function findById(id, db = pool) {
   const { rows } = await db.query(`${SELECT_COMPLAINT} WHERE c.id = $1`, [id]);
   return rows[0] || null;
@@ -59,4 +67,16 @@ async function countByStatus(status) {
   return rows[0].jumlah;
 }
 
-module.exports = { create, list, listByTenant, findById, updateStatus, countByStatus };
+async function countSummary() {
+  const { rows } = await pool.query(
+    `SELECT
+       COUNT(*)::int AS total,
+       COUNT(*) FILTER (WHERE status = 'Baru')::int AS baru,
+       COUNT(*) FILTER (WHERE status = 'Diproses')::int AS diproses,
+       COUNT(*) FILTER (WHERE status = 'Selesai')::int AS selesai
+     FROM complaints`
+  );
+  return rows[0];
+}
+
+module.exports = { create, list, listByTenant, listRecent, findById, updateStatus, countByStatus, countSummary };

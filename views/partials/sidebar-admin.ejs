@@ -1,4 +1,3 @@
-<%# Menu tanpa alamat (null) belum dibuat dan tampil redup. Isi alamatnya saat fiturnya selesai. %>
 <% const menu = [
   ['Dashboard', '/admin/dashboard'],
   ['Konfirmasi Akun', '/admin/accounts/pending'],
@@ -9,19 +8,25 @@
   ['Keluhan', '/admin/complaints'],
   ['Maintenance', '/admin/maintenance'],
   ['Inventaris', '/admin/inventory'],
-  ['Keuangan', null],
-  ['Pengumuman', null],
+  ['Keuangan', '/admin/finance'],
+  ['Pengumuman', '/admin/announcements'],
   ['Profil Kos', '/admin/profile']
 ]; %>
-<aside class="sidebar">
-  <div class="brand"><%- include('logo') %>Kos Mama</div>
+<header class="app-mobile-bar">
+  <a class="brand" href="/admin/dashboard"><%- include('logo') %><span>Kos Mama</span></a>
+  <button class="menu-toggle" type="button" data-mobile-menu-toggle aria-controls="adminNavigation" aria-expanded="false" aria-label="Buka menu">
+    <span class="burger-lines" aria-hidden="true"><i></i><i></i></span>
+  </button>
+</header>
+<button class="menu-scrim" type="button" data-menu-dismiss aria-label="Tutup menu" tabindex="-1"></button>
+<aside class="sidebar" id="adminNavigation" data-mobile-menu aria-label="Navigasi Admin">
+  <div class="sidebar-top">
+    <a class="brand" href="/admin/dashboard"><%- include('logo') %><span>Kos Mama</span></a>
+    <button class="menu-close" type="button" data-menu-dismiss aria-label="Tutup menu">✕</button>
+  </div>
   <nav aria-label="Menu Admin">
     <% menu.forEach(([label, href]) => { %>
-      <% if (href) { %>
-        <a class="nav<%= label === active ? ' active' : '' %>" href="<%= href %>"><%= label %></a>
-      <% } else { %>
-        <span class="nav disabled" title="Segera hadir"><%= label %></span>
-      <% } %>
+      <a class="nav<%= label === active ? ' active' : '' %>" href="<%= href %>"><%= label %></a>
     <% }) %>
   </nav>
   <%- include('user-box') %>

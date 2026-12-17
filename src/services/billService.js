@@ -111,7 +111,47 @@ async function listByTenant(tenantId, now = new Date()) {
   return rows.map((bill) => decorate(bill, now));
 }
 
+// Rekap tagihan per periode (REQ-SRS-042). Terlambat dihitung dari status Belum Dibayar & lewat jatuh tempo.
+function summarizeRecap(decoratedBills) {
+  const recap = {
+    totalJumlah: decoratedBills.length,
+    totalNominal: 0,
+    sudahDibayarJumlah: 0,
+    sudahDibayarNominal: 0,
+    belumDibayarJumlah: 0,
+    belumDibayarNominal: 0,
+    terlambatJumlah: 0,
+    terlambatNominal: 0,
+  };
+  for (const bill of decoratedBills) {
+    const nominal = Number(bill.nominal || 0);
+    recap.totalNominal += nominal;
+    if (bill.status === BILL_STATUS.PAID) {
+      recap.sudahDibayarJumlah += 1;
+      recap.sudahDibayarNominal += nominal;
+    } else {
+      recap.belumDibayarJumlah += 1;
+      recap.belumDibayarNominal += nominal;
+      if (bill.terlambat) {
+        recap.terlambatJumlah += 1;
+        recap.terlambatNominal += nominal;
+      }
+    }
+  }
+  return recap;
+}
+
+async function getPeriodRecap(periode, now = new Date()) {
+  const rows = await billRepository.list({ tahun: periode.tahun, bulan: periode.bulan });
+  const decorated = rows.map((bill) => decorate(bill, now));
+  return {
+    periode,
+    periodeLabel: periodLabel(periode.bulan, periode.tahun),
+    ...summarizeRecap(decorated),
+  };
+}
+
 module.exports = {
   createFirstBill, generateMonthlyBills, list, getDetail, decorate, reminderMessage, reminderLink,
-  countUnpaid, countOverdue, listOverdue, listByTenant,
+  countUnpaid, countOverdue, listOverdue, listByTenant, summarizeRecap, getPeriodRecap,
 };

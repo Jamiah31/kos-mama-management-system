@@ -1,17 +1,59 @@
-// Animasi halaman publik: Lenis (gulir halus), GSAP + ScrollTrigger (animasi mengikuti gulir),
-// dan Motion (interaksi tombol dan kartu). Halaman tetap berfungsi penuh tanpa JavaScript ini.
+// Animasi dan menu mobile halaman publik: Lenis, GSAP + ScrollTrigger, dan Motion.
 (function () {
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var homeEl = document.querySelector('.home');
   var header = document.getElementById('hd');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Header berubah menjadi bilah putih setelah digulir; tidak bergantung pada pustaka mana pun.
-  function updateHeader() { header.classList.toggle('solid', window.scrollY > 40); }
+  function updateHeader() {
+    if (header) header.classList.toggle('solid', window.scrollY > 40);
+  }
   window.addEventListener('scroll', updateHeader, { passive: true });
   updateHeader();
 
+  // Menu drawer mobile halaman publik
+  if (homeEl) {
+    var pubToggle = homeEl.querySelector('[data-public-menu-toggle]');
+    var pubDrawer = homeEl.querySelector('[data-public-menu]');
+    var pubDismiss = Array.prototype.slice.call(homeEl.querySelectorAll('[data-public-menu-dismiss]'));
+
+    function setPublicMenu(open) {
+      homeEl.classList.toggle('public-menu-open', open);
+      if (pubToggle) {
+        pubToggle.setAttribute('aria-expanded', String(open));
+        pubToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+      }
+      if (pubDrawer) {
+        var closedOnMobile = !open && window.matchMedia('(max-width: 900px)').matches;
+        pubDrawer.setAttribute('aria-hidden', String(closedOnMobile));
+        pubDrawer.inert = closedOnMobile;
+      }
+      document.body.classList.toggle('menu-lock', open);
+    }
+
+    if (pubToggle) {
+      pubToggle.addEventListener('click', function () {
+        setPublicMenu(!homeEl.classList.contains('public-menu-open'));
+      });
+    }
+    pubDismiss.forEach(function (btn) {
+      btn.addEventListener('click', function () { setPublicMenu(false); });
+    });
+    if (pubDrawer) {
+      pubDrawer.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () { setPublicMenu(false); });
+      });
+    }
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && homeEl.classList.contains('public-menu-open')) setPublicMenu(false);
+    });
+    window.addEventListener('resize', function () {
+      if (!window.matchMedia('(max-width: 900px)').matches) setPublicMenu(false);
+    });
+    setPublicMenu(false);
+  }
+
   if (reduce) return;
 
-  // Memecah judul menjadi kata-kata agar bisa dianimasikan satu per satu.
   function splitWords(node) {
     Array.prototype.slice.call(node.childNodes).forEach(function (child) {
       if (child.nodeType === 3) {
@@ -44,47 +86,63 @@
       }
 
       document.querySelectorAll('[data-split]').forEach(splitWords);
-      gsap.set('.rv', { opacity: 0, y: 36 });
+      gsap.set('.rv', { opacity: 0, y: 28 });
 
       gsap.timeline({ defaults: { ease: 'power3.out' } })
-        .from('.wi', { yPercent: 110, duration: 1, stagger: 0.06 })
-        .from('.hm-hero .fade', { y: 24, opacity: 0, duration: 0.8, stagger: 0.1 }, '-=0.6')
-        .from('.hm-float', { y: 40, opacity: 0, duration: 0.9 }, '-=0.5');
+        .from('.wi', { yPercent: 110, duration: 0.9, stagger: 0.08 })
+        .from('.hm-hero .fade', { y: 20, opacity: 0, duration: 0.75, stagger: 0.1 }, '-=0.55');
 
       gsap.to('.hm-hero-bg', {
-        yPercent: 14, ease: 'none',
+        yPercent: 12,
+        ease: 'none',
         scrollTrigger: { trigger: '.hm-hero', start: 'top top', end: 'bottom top', scrub: true },
       });
-      gsap.to('.hm-float', { y: -8, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 1.8 });
 
       ScrollTrigger.batch('.rv', {
-        start: 'top 88%', once: true,
-        onEnter: function (items) { gsap.to(items, { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: 'power3.out' }); },
+        start: 'top 88%',
+        once: true,
+        onEnter: function (items) {
+          gsap.to(items, { y: 0, opacity: 1, duration: 0.8, stagger: 0.09, ease: 'power3.out' });
+        },
       });
 
       document.querySelectorAll('[data-count]').forEach(function (el) {
-        var target = Number(el.dataset.count), counter = { n: 0 };
+        var target = Number(el.dataset.count);
+        var counter = { n: 0 };
         ScrollTrigger.create({
-          trigger: el, start: 'top 92%', once: true,
+          trigger: el,
+          start: 'top 92%',
+          once: true,
           onEnter: function () {
-            gsap.to(counter, { n: target, duration: 1.6, ease: 'power2.out', onUpdate: function () { el.textContent = Math.round(counter.n); } });
+            gsap.to(counter, {
+              n: target,
+              duration: 1.4,
+              ease: 'power2.out',
+              onUpdate: function () { el.textContent = Math.round(counter.n); },
+            });
           },
         });
       });
 
-      gsap.fromTo('.reveal-img',
-        { clipPath: 'inset(10% 10% 10% 10% round 36px)', scale: 1.12 },
-        { clipPath: 'inset(0% 0% 0% 0% round 0px)', scale: 1, ease: 'none',
-          scrollTrigger: { trigger: '.hm-room', start: 'top 85%', end: 'center center', scrub: true } });
+      gsap.fromTo(
+        '.reveal-img',
+        { clipPath: 'inset(0 100% 0 0)', scale: 1.06 },
+        {
+          clipPath: 'inset(0 0% 0 0)',
+          scale: 1,
+          duration: 0.9,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: '.hm-room-showcase', start: 'top 80%', once: true },
+        }
+      );
 
-      gsap.fromTo('.line-fill', { scaleX: 0 }, { scaleX: 1, ease: 'none',
-        scrollTrigger: { trigger: '#langkah', start: 'top 70%', end: 'bottom 70%', scrub: true } });
-
-      // Klik menu: gulir halus ke bagian yang dituju.
       document.querySelectorAll('a[href^="#"]').forEach(function (link) {
         link.addEventListener('click', function (event) {
           var target = document.querySelector(link.getAttribute('href'));
-          if (target && lenis) { event.preventDefault(); lenis.scrollTo(target, { offset: -70 }); }
+          if (target && lenis) {
+            event.preventDefault();
+            lenis.scrollTo(target, { offset: -70 });
+          }
         });
       });
     }
@@ -92,31 +150,18 @@
 
   try {
     if (window.Motion) {
-      var animate = Motion.animate, spring = function (k, d) { return { type: 'spring', stiffness: k, damping: d }; };
+      var animate = Motion.animate;
+      var spring = function (k, d) { return { type: 'spring', stiffness: k, damping: d }; };
       if (Motion.hover) {
         Motion.hover('.home .btn', function (el) {
-          animate(el, { scale: 1.06 }, spring(420, 18));
-          return function () { animate(el, { scale: 1 }, spring(420, 22)); };
+          animate(el, { scale: 1.03 }, spring(420, 22));
+          return function () { animate(el, { scale: 1 }, spring(420, 24)); };
         });
         Motion.hover('.hm-card', function (el) {
-          animate(el, { y: -6 }, spring(300, 20));
-          return function () { animate(el, { y: 0 }, spring(300, 24)); };
+          animate(el, { y: -4 }, spring(320, 22));
+          return function () { animate(el, { y: 0 }, spring(320, 24)); };
         });
       }
-      if (Motion.press) {
-        Motion.press('.home .btn', function (el) {
-          animate(el, { scale: 0.94 }, { duration: 0.1 });
-          return function () { animate(el, { scale: 1.06 }, spring(500, 20)); };
-        });
-      }
-      // Tombol utama sedikit tertarik mengikuti kursor.
-      document.querySelectorAll('.mag').forEach(function (el) {
-        el.addEventListener('pointermove', function (event) {
-          var box = el.getBoundingClientRect();
-          animate(el, { x: (event.clientX - box.left - box.width / 2) * 0.25, y: (event.clientY - box.top - box.height / 2) * 0.35 }, spring(200, 15));
-        });
-        el.addEventListener('pointerleave', function () { animate(el, { x: 0, y: 0 }, spring(200, 12)); });
-      });
     }
   } catch (error) { console.error(error); }
 })();

@@ -17,5 +17,7 @@ router.use('/payments', require('./paymentRoutes'));
 router.use('/complaints', require('./complaintRoutes'));
 router.use('/inventory', require('./inventoryRoutes'));
 router.use('/maintenance', require('./maintenanceRoutes'));
+router.use('/finance', require('./financeRoutes'));
+router.use('/announcements', require('./announcementRoutes'));
 
 module.exports = router;

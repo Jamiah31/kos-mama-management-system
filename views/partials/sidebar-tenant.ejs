@@ -4,18 +4,47 @@
   ['Tagihan', '/tenant/bills'],
   ['Riwayat Pembayaran', '/tenant/payments'],
   ['Keluhan Saya', '/tenant/complaints'],
-  ['Pengumuman', null]
+  ['Pengumuman', '/tenant/announcements']
 ]; %>
-<aside class="sidebar">
-  <div class="brand"><%- include('logo') %>Kos Mama</div>
+<% const sheetActive = ['Riwayat Pembayaran', 'Pengumuman'].includes(active); %>
+<header class="app-mobile-bar">
+  <a class="brand" href="/tenant/dashboard"><%- include('logo') %><span>Kos Mama</span></a>
+  <button class="menu-toggle" type="button" data-mobile-menu-toggle aria-controls="tenantNavigation" aria-expanded="false" aria-label="Buka menu">
+    <span class="burger-lines" aria-hidden="true"><i></i><i></i></span>
+  </button>
+</header>
+<button class="menu-scrim" type="button" data-menu-dismiss aria-label="Tutup menu" tabindex="-1"></button>
+<aside class="sidebar" id="tenantNavigation" data-mobile-menu aria-label="Navigasi Penghuni">
+  <div class="sidebar-top">
+    <a class="brand" href="/tenant/dashboard"><%- include('logo') %><span>Kos Mama</span></a>
+    <button class="menu-close" type="button" data-menu-dismiss aria-label="Tutup menu">✕</button>
+  </div>
   <nav aria-label="Menu Penghuni">
     <% menu.forEach(([label, href]) => { %>
-      <% if (href) { %>
-        <a class="nav<%= label === active ? ' active' : '' %>" href="<%= href %>"><%= label %></a>
-      <% } else { %>
-        <span class="nav disabled" title="Segera hadir"><%= label %></span>
-      <% } %>
+      <a class="nav<%= label === active ? ' active' : '' %>" href="<%= href %>"><%= label %></a>
     <% }) %>
   </nav>
   <%- include('user-box') %>
 </aside>
+
+<div class="mobile-sheet" id="tenantMoreSheet" data-mobile-sheet aria-hidden="true" inert>
+  <div class="mobile-sheet-handle" aria-hidden="true"></div>
+  <p class="eyebrow mobile-sheet-title">Menu lainnya</p>
+  <div class="mobile-sheet-links">
+    <a href="/tenant/payments"><span>Riwayat Pembayaran</span><span class="sheet-arrow" aria-hidden="true">›</span></a>
+    <a href="/tenant/announcements"><span>Pengumuman</span><span class="sheet-arrow" aria-hidden="true">›</span></a>
+    <a href="/tenant/rental"><span>Informasi Sewa</span><span class="sheet-arrow" aria-hidden="true">›</span></a>
+    <form action="/logout" method="POST" class="sheet-logout-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="sheet-logout-btn">Keluar</button>
+    </form>
+  </div>
+</div>
+
+<nav class="mobile-bottom-nav" aria-label="Navigasi cepat Penghuni">
+  <a class="<%= active === 'Beranda' ? 'active' : '' %>" href="/tenant/dashboard"><i class="tab-bar" aria-hidden="true"></i><span>Beranda</span></a>
+  <a class="<%= active === 'Informasi Sewa' ? 'active' : '' %>" href="/tenant/rental"><i class="tab-bar" aria-hidden="true"></i><span>Sewa</span></a>
+  <a class="<%= active === 'Tagihan' ? 'active' : '' %>" href="/tenant/bills"><i class="tab-bar" aria-hidden="true"></i><span>Tagihan</span></a>
+  <a class="<%= active === 'Keluhan Saya' ? 'active' : '' %>" href="/tenant/complaints"><i class="tab-bar" aria-hidden="true"></i><span>Keluhan</span></a>
+  <button type="button" class="<%= sheetActive ? 'active' : '' %>" data-mobile-sheet-toggle aria-controls="tenantMoreSheet" aria-expanded="false"><i class="tab-bar" aria-hidden="true"></i><span>Lainnya</span></button>
+</nav>

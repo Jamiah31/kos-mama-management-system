@@ -1,67 +1,101 @@
 <%- include('../partials/head') %>
-<div class="app">
+<div class="app tenant-rental-page">
   <%- include('../partials/sidebar-tenant', { active: 'Informasi Sewa' }) %>
   <main class="main">
     <%- include('../partials/flash') %>
-    <div class="page-head">
-      <div>
-        <p class="eyebrow">Portal penghuni</p>
-        <h1>Informasi Sewa</h1>
-      </div>
-    </div>
+    <header class="tenant-rental-heading">
+      <p class="eyebrow">Portal penghuni</p>
+      <h1>Informasi Sewa</h1>
+      <p class="tenant-rental-intro">Ringkasan kamar dan ketentuan sewa Anda.</p>
+    </header>
 
-    <div class="row">
-      <div class="card" style="flex:1 1 380px">
-        <h2 style="font-size:17px;margin-bottom:8px">Sewa aktif</h2>
+    <section class="tenant-rental-overview" aria-label="Sewa aktif dan data penghuni">
+      <div class="tenant-current-rental">
         <% if (activeRental) { %>
-          <table>
-            <tr><th>Kamar</th><td><b><%= activeRental.kode_kamar %></b></td></tr>
-            <tr><th>Tanggal masuk</th><td><%= tanggal(activeRental.tanggal_masuk) %></td></tr>
-            <tr><th>Nominal sewa</th><td><%= rupiah(activeRental.nominal_sewa) %> / bulan</td></tr>
-            <tr><th>Jatuh tempo</th><td>Tanggal <%= activeRental.hari_jatuh_tempo %> setiap bulan</td></tr>
-            <tr><th>Status</th><td><span class="badge badge-ok"><%= activeRental.status %></span></td></tr>
-          </table>
-          <p class="muted" style="margin-top:12px">Sewa dibayar sebulan sekali tanpa uang jaminan. Jika tanggal 29–31 tidak ada pada suatu bulan, jatuh tempo menyesuaikan hari terakhir bulan tersebut.</p>
+          <div class="tenant-current-rental-heading">
+            <div>
+              <p class="eyebrow">Sewa aktif</p>
+              <h2>Kamar <%= activeRental.kode_kamar %></h2>
+            </div>
+            <span class="badge badge-ok"><%= activeRental.status %></span>
+          </div>
+
+          <dl class="tenant-rental-details">
+            <div>
+              <dt>Tanggal masuk</dt>
+              <dd><%= tanggal(activeRental.tanggal_masuk) %></dd>
+            </div>
+            <div>
+              <dt>Sewa per bulan</dt>
+              <dd><%= rupiah(activeRental.nominal_sewa) %></dd>
+            </div>
+            <div>
+              <dt>Jatuh tempo</dt>
+              <dd>Tanggal <%= activeRental.hari_jatuh_tempo %> setiap bulan</dd>
+            </div>
+          </dl>
+
+          <p class="tenant-rental-note">Sewa dibayar sebulan sekali tanpa uang jaminan. Jika tanggal jatuh tempo 29–31 tidak tersedia, tanggalnya menyesuaikan hari terakhir bulan tersebut.</p>
         <% } else { %>
-          <p class="muted">Anda belum memiliki sewa aktif saat ini. Hubungi pengelola kos untuk penempatan kamar.</p>
+          <div class="tenant-rental-empty">
+            <p class="eyebrow">Sewa aktif</p>
+            <h2>Belum ada sewa aktif</h2>
+            <p>Hubungi pengelola kos untuk informasi penempatan kamar. Riwayat sewa Anda tetap tersedia di bawah.</p>
+            <a class="btn btn-outline btn-sm" href="/tenant/dashboard">Kembali ke Beranda</a>
+          </div>
         <% } %>
       </div>
 
-      <div class="card" style="flex:1 1 320px">
-        <h2 style="font-size:17px;margin-bottom:8px">Data diri</h2>
-        <table>
-          <tr><th>Nama</th><td><%= tenant.nama %></td></tr>
-          <tr><th>Email</th><td><%= tenant.email %></td></tr>
-          <tr><th>Nomor HP</th><td><%= tenant.kontak %></td></tr>
-          <tr><th>Alamat asal</th><td><%= tenant.alamat_asal || '-' %></td></tr>
-          <tr><th>Wali</th><td><%= tenant.nama_wali ? tenant.nama_wali + (tenant.hubungan_wali ? ' (' + tenant.hubungan_wali + ')' : '') : '-' %></td></tr>
-        </table>
-        <p class="muted" style="margin-top:12px">Perubahan data atau email akun dilakukan melalui konfirmasi Admin/pengelola.</p>
-      </div>
-    </div>
+      <section class="tenant-profile-card" aria-labelledby="tenantProfileTitle">
+        <p class="eyebrow">Profil penghuni</p>
+        <h2 id="tenantProfileTitle">Data diri</h2>
+        <dl class="tenant-profile-details">
+          <div><dt>Nama</dt><dd><%= tenant.nama %></dd></div>
+          <div><dt>Email</dt><dd><%= tenant.email %></dd></div>
+          <div><dt>Nomor HP</dt><dd><%= tenant.kontak %></dd></div>
+          <div><dt>Alamat asal</dt><dd><%= tenant.alamat_asal || '-' %></dd></div>
+          <div>
+            <dt>Wali</dt>
+            <dd><%= tenant.nama_wali ? tenant.nama_wali + (tenant.hubungan_wali ? ' (' + tenant.hubungan_wali + ')' : '') : '-' %></dd>
+          </div>
+        </dl>
+        <p class="tenant-profile-note">Perubahan data diri atau email akun perlu dikonfirmasi oleh Admin.</p>
+      </section>
+    </section>
 
-    <div class="card" style="margin-top:16px">
-      <h2 style="font-size:17px;margin-bottom:8px">Riwayat sewa</h2>
+    <section class="tenant-rental-history" aria-labelledby="rentalHistoryTitle">
+      <div class="tenant-rental-history-heading">
+        <div>
+          <p class="eyebrow">Catatan hunian</p>
+          <h2 id="rentalHistoryTitle">Riwayat sewa</h2>
+        </div>
+        <span class="tenant-history-count"><%= rentals.length %> catatan</span>
+      </div>
+
       <% if (rentals.length === 0) { %>
-        <p class="muted">Belum ada riwayat sewa.</p>
+        <p class="tenant-rental-history-empty">Belum ada riwayat sewa.</p>
       <% } else { %>
         <div class="table-wrap">
           <table>
-            <tr><th>Kamar</th><th>Tanggal masuk</th><th>Tanggal berakhir</th><th>Nominal / bulan</th><th>Jatuh tempo</th><th>Status</th></tr>
-            <% rentals.forEach(r => { %>
-              <tr>
-                <td><b><%= r.kode_kamar %></b></td>
-                <td><%= tanggal(r.tanggal_masuk) %></td>
-                <td><%= r.tanggal_akhir ? tanggal(r.tanggal_akhir) : '-' %></td>
-                <td><%= rupiah(r.nominal_sewa) %></td>
-                <td>Tgl <%= r.hari_jatuh_tempo %></td>
-                <td><span class="badge <%= r.status === 'Aktif' ? 'badge-ok' : '' %>"><%= r.status %></span></td>
-              </tr>
-            <% }) %>
+            <thead>
+              <tr><th>Kamar</th><th>Tanggal masuk</th><th>Tanggal berakhir</th><th>Sewa / bulan</th><th>Jatuh tempo</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <% rentals.forEach((rental) => { %>
+                <tr>
+                  <td><strong><%= rental.kode_kamar %></strong></td>
+                  <td><%= tanggal(rental.tanggal_masuk) %></td>
+                  <td><%= rental.tanggal_akhir ? tanggal(rental.tanggal_akhir) : '-' %></td>
+                  <td><%= rupiah(rental.nominal_sewa) %></td>
+                  <td>Tanggal <%= rental.hari_jatuh_tempo %></td>
+                  <td><span class="badge <%= rental.status === 'Aktif' ? 'badge-ok' : '' %>"><%= rental.status %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
           </table>
         </div>
       <% } %>
-    </div>
+    </section>
   </main>
 </div>
 <%- include('../partials/foot') %>

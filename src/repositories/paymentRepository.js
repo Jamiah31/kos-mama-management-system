@@ -82,6 +82,31 @@ async function listByTenant(tenantId) {
   return rows;
 }
 
+// Laporan keuangan hanya menghitung pemasukan berstatus Valid (REQ-SRS-024).
+async function listValidIncomeByRange(fromDate, toDate, db = pool) {
+  const { rows } = await db.query(
+    `SELECT it.id, it.payment_id, it.tanggal, it.kategori, it.nominal, it.keterangan, it.status,
+            p.metode, p.bill_id
+     FROM income_transactions it
+     JOIN payments p ON p.id = it.payment_id
+     WHERE it.status = $1 AND it.tanggal BETWEEN $2 AND $3
+     ORDER BY it.tanggal DESC, it.id DESC`,
+    [PAYMENT_STATUS.VALID, fromDate, toDate]
+  );
+  return rows;
+}
+
+async function sumValidIncomeByRange(fromDate, toDate, db = pool) {
+  const { rows } = await db.query(
+    `SELECT COALESCE(SUM(nominal), 0)::numeric(12,2) AS total
+     FROM income_transactions
+     WHERE status = $1 AND tanggal BETWEEN $2 AND $3`,
+    [PAYMENT_STATUS.VALID, fromDate, toDate]
+  );
+  return rows[0].total;
+}
+
 module.exports = {
   insert, insertIncome, findBillId, findByIdForUpdate, markCancelled, cancelIncome, list, findById, listByTenant,
+  listValidIncomeByRange, sumValidIncomeByRange,
 };

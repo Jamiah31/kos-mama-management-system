@@ -21,12 +21,17 @@ describe('Halaman dasar dan keamanan', () => {
     expect(res.text).toContain('Kos Mama');
   });
 
-  test('beranda menampilkan data kos dan kamar kosong dari database', async () => {
+  test('beranda menampilkan informasi publik kos dan daftar fasilitas yang ditetapkan', async () => {
     const res = await request(app).get('/');
     expect(res.text).toContain('A-05');
     expect(res.text).toContain('Rp850.000');
     expect(res.text).toContain('https://wa.me/628123456789');
-    expect(res.text).toContain('Dapur');
+    expect(res.text).toContain('Air PAM');
+    expect(res.text).toContain('Listrik');
+    expect(res.text).toContain('Wi-Fi');
+    expect(res.text).toContain('Kasur');
+    expect(res.text).toContain('Lemari');
+    expect(res.text).not.toContain('Dapur');
   });
 
   test('beranda tidak membuka rute internal dan memuat pustaka animasi lokal', async () => {

@@ -1,0 +1,32 @@
+<%- include('../partials/head') %>
+<div class="app">
+  <%- include('../partials/sidebar-tenant', { active: 'Pengumuman' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Portal penghuni</p>
+        <h1>Pengumuman</h1>
+      </div>
+    </div>
+
+    <% if (announcements.length === 0) { %>
+      <div class="card">
+        <p class="muted">Belum ada pengumuman yang dipublikasikan saat ini.</p>
+      </div>
+    <% } else { %>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <% announcements.forEach(a => { %>
+          <article class="card">
+            <div class="toolbar" style="margin-bottom:8px">
+              <h2 style="font-size:18px"><%= a.judul %></h2>
+              <span class="badge badge-ok"><%= a.tanggal_publikasi ? tanggal(a.tanggal_publikasi) : tanggal(a.created_at) %></span>
+            </div>
+            <p style="white-space:pre-line"><%= a.isi %></p>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+</div>
+<%- include('../partials/foot') %>

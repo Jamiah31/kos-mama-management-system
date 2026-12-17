@@ -1,8 +1,11 @@
 <div class="user">
-  <p><b><%= currentUser.nama %></b></p>
-  <p class="muted"><%= currentUser.role === ROLE.ADMIN ? 'Admin' : 'Penghuni' %></p>
-  <form action="/logout" method="POST" style="margin-top:12px">
+  <div class="user-info">
+    <span class="user-name"><%= currentUser.nama %></span>
+    <span class="user-sep" aria-hidden="true">&middot;</span>
+    <span class="user-role"><%= currentUser.role === ROLE.ADMIN ? 'Admin' : 'Penghuni' %></span>
+  </div>
+  <form action="/logout" method="POST" class="user-logout">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <button class="btn btn-outline btn-sm">Keluar</button>
+    <button type="submit" class="logout-link">Keluar</button>
   </form>
 </div>

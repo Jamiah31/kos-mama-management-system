@@ -172,7 +172,7 @@ describe('Modul Keluhan, Inventaris, dan Maintenance', () => {
     expect(createMaint.status).toBe(302);
     expect(expenseRepository.insertFromMaintenance).toHaveBeenCalledWith(
       expect.objectContaining({
-        nominal: 85000,
+        nominal: '85000',
         maintenanceId: 12,
         adminId: 1,
       }),

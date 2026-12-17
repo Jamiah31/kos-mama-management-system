@@ -6,6 +6,11 @@ jest.mock('../../src/repositories/rentalRepository');
 jest.mock('../../src/repositories/billRepository');
 jest.mock('../../src/repositories/paymentRepository');
 jest.mock('../../src/repositories/kosProfileRepository');
+jest.mock('../../src/repositories/complaintRepository');
+jest.mock('../../src/repositories/maintenanceRepository');
+jest.mock('../../src/repositories/inventoryRepository');
+jest.mock('../../src/repositories/expenseRepository');
+jest.mock('../../src/repositories/announcementRepository');
 
 const bcrypt = require('bcrypt');
 const request = require('supertest');
@@ -17,6 +22,11 @@ const rentalRepository = require('../../src/repositories/rentalRepository');
 const billRepository = require('../../src/repositories/billRepository');
 const paymentRepository = require('../../src/repositories/paymentRepository');
 const kosProfileRepository = require('../../src/repositories/kosProfileRepository');
+const complaintRepository = require('../../src/repositories/complaintRepository');
+const maintenanceRepository = require('../../src/repositories/maintenanceRepository');
+const inventoryRepository = require('../../src/repositories/inventoryRepository');
+const expenseRepository = require('../../src/repositories/expenseRepository');
+const announcementRepository = require('../../src/repositories/announcementRepository');
 
 const tokenFrom = (html) => /name="_csrf" value="([0-9a-f]+)"/.exec(html)[1];
 
@@ -47,7 +57,14 @@ beforeEach(() => {
   billRepository.list.mockResolvedValue([]);
   paymentRepository.list.mockResolvedValue([]);
   paymentRepository.listByTenant.mockResolvedValue([]);
+  paymentRepository.sumValidIncomeByRange.mockResolvedValue('0');
   kosProfileRepository.get.mockResolvedValue({ nama_kos: 'Kos Mama' });
+  complaintRepository.countSummary.mockResolvedValue({ total: 0, baru: 0, diproses: 0, selesai: 0 });
+  complaintRepository.listByTenant.mockResolvedValue([]);
+  maintenanceRepository.countSummary.mockResolvedValue({ total: 0, direncanakan: 0, dikerjakan: 0, selesai: 0 });
+  inventoryRepository.countSummary.mockResolvedValue({ total: 0, perlu_perhatian: 0 });
+  expenseRepository.sumByRange.mockResolvedValue('0');
+  announcementRepository.listPublished.mockResolvedValue([]);
 });
 
 describe('Alur Admin', () => {

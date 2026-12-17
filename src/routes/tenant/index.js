@@ -10,6 +10,7 @@ const rentalController = require('../../controllers/tenant/rentalController');
 const billController = require('../../controllers/tenant/billController');
 const paymentController = require('../../controllers/tenant/paymentController');
 const complaintController = require('../../controllers/tenant/complaintController');
+const announcementController = require('../../controllers/tenant/announcementController');
 
 const uploadComplaintPhoto = createUploader({
   folder: 'complaints',
@@ -28,5 +29,6 @@ router.get('/payments/:id/proof', idParam, paymentController.proof);
 router.get('/complaints', complaintController.index);
 router.post('/complaints', uploadComplaintPhoto, createComplaintRules, complaintController.create);
 router.get('/complaints/:id/photo', idParam, complaintController.photo);
+router.get('/announcements', announcementController.index);
 
 module.exports = router;

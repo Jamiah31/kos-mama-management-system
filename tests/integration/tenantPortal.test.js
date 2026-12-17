@@ -8,6 +8,11 @@ jest.mock('../../src/repositories/billRepository');
 jest.mock('../../src/repositories/paymentRepository');
 jest.mock('../../src/repositories/kosProfileRepository');
 jest.mock('../../src/repositories/roomRepository');
+jest.mock('../../src/repositories/complaintRepository');
+jest.mock('../../src/repositories/maintenanceRepository');
+jest.mock('../../src/repositories/inventoryRepository');
+jest.mock('../../src/repositories/expenseRepository');
+jest.mock('../../src/repositories/announcementRepository');
 
 const app = require('../../src/app');
 const userRepository = require('../../src/repositories/userRepository');
@@ -17,6 +22,11 @@ const billRepository = require('../../src/repositories/billRepository');
 const paymentRepository = require('../../src/repositories/paymentRepository');
 const kosProfileRepository = require('../../src/repositories/kosProfileRepository');
 const roomRepository = require('../../src/repositories/roomRepository');
+const complaintRepository = require('../../src/repositories/complaintRepository');
+const maintenanceRepository = require('../../src/repositories/maintenanceRepository');
+const inventoryRepository = require('../../src/repositories/inventoryRepository');
+const expenseRepository = require('../../src/repositories/expenseRepository');
+const announcementRepository = require('../../src/repositories/announcementRepository');
 
 function extractCsrf(html) {
   const match = /name="_csrf" value="([a-f0-9]+)"/.exec(html);
@@ -77,6 +87,21 @@ describe('Portal Penghuni & CSRF Multipart', () => {
         payment_id: null,
         tanggal_pembayaran: null,
       },
+      {
+        id: 102,
+        rental_id: 5,
+        periode_bulan: 12,
+        periode_tahun: 2026,
+        nominal: '750000.00',
+        tanggal_jatuh_tempo: '2026-12-18',
+        status: 'Belum Dibayar',
+        tenant_id: 10,
+        kode_kamar: 'K01',
+        penghuni: 'Sari',
+        kontak: '081234567890',
+        payment_id: null,
+        tanggal_pembayaran: null,
+      },
     ]);
 
     paymentRepository.listByTenant.mockResolvedValue([
@@ -113,6 +138,13 @@ describe('Portal Penghuni & CSRF Multipart', () => {
     billRepository.countOverdue.mockResolvedValue(1);
     billRepository.list.mockResolvedValue([]);
     paymentRepository.list.mockResolvedValue([]);
+    paymentRepository.sumValidIncomeByRange.mockResolvedValue('0');
+    complaintRepository.countSummary.mockResolvedValue({ total: 0, baru: 0, diproses: 0, selesai: 0 });
+    complaintRepository.listByTenant.mockResolvedValue([]);
+    maintenanceRepository.countSummary.mockResolvedValue({ total: 0, direncanakan: 0, dikerjakan: 0, selesai: 0 });
+    inventoryRepository.countSummary.mockResolvedValue({ total: 0, perlu_perhatian: 0 });
+    expenseRepository.sumByRange.mockResolvedValue('0');
+    announcementRepository.listPublished.mockResolvedValue([]);
   });
 
   async function loginAs(user) {
@@ -136,6 +168,34 @@ describe('Portal Penghuni & CSRF Multipart', () => {
   });
 
   test('penghuni dapat melihat dashboard, sewa, tagihan (dengan rekening & terlambat), dan riwayat pembayaran', async () => {
+    rentalRepository.listByTenant.mockResolvedValue([
+      {
+        id: 5,
+        tanggal_masuk: '2026-10-01',
+        tanggal_akhir: null,
+        nominal_sewa: '750000.00',
+        hari_jatuh_tempo: 10,
+        status: 'Aktif',
+        kode_kamar: 'K01',
+      },
+      {
+        id: 4,
+        tanggal_masuk: '2025-08-01',
+        tanggal_akhir: '2026-08-01',
+        nominal_sewa: '700000.00',
+        hari_jatuh_tempo: 5,
+        status: 'Selesai',
+        kode_kamar: 'J02',
+      },
+    ]);
+    complaintRepository.listByTenant.mockResolvedValue([
+      { id: 7, judul: 'Lampu lorong mati', kategori: 'Lampu/Kabel', tanggal: '2026-12-11', status: 'Diproses' },
+      { id: 8, judul: 'Keran bocor', kategori: 'Air', tanggal: '2026-12-09', status: 'Baru' },
+      { id: 9, judul: 'Pintu diperbaiki', kategori: 'Lainnya', tanggal: '2026-12-08', status: 'Selesai' },
+    ]);
+    announcementRepository.listPublished.mockResolvedValue([
+      { id: 4, judul: 'Pembersihan area bersama', isi: 'Area dapur dan lorong dibersihkan Sabtu pukul 08.00 sampai 10.00 WIB.', tanggal_publikasi: '2026-12-12' },
+    ]);
     const agent = await loginAs({
       id: 2,
       nama: 'Sari',
@@ -147,12 +207,25 @@ describe('Portal Penghuni & CSRF Multipart', () => {
 
     const dash = await agent.get('/tenant/dashboard');
     expect(dash.status).toBe(200);
+    expect(dash.text).toContain('Halo,');
     expect(dash.text).toContain('Kamar K01');
+    expect(dash.text).toContain('Aktif sejak');
+    expect(dash.text).toContain('November 2026');
+    expect(dash.text).toContain('Keluhan aktif');
+    expect(dash.text).toContain('Lampu lorong mati');
+    expect(dash.text).toContain('Pembersihan area bersama');
+    expect(dash.text).toContain('Ajukan keluhan');
     expect(dash.text).toContain('1234567890');
 
     const rental = await agent.get('/tenant/rental');
     expect(rental.status).toBe(200);
+    expect(rental.text).toContain('Kamar K01');
+    expect(rental.text).toContain('Sewa per bulan');
+    expect(rental.text).toContain('Tanggal 10 setiap bulan');
+    expect(rental.text).toContain('tanpa uang jaminan');
     expect(rental.text).toContain('Ibu Sari');
+    expect(rental.text).toContain('J02');
+    expect(rental.text).toContain('Selesai');
 
     const bills = await agent.get('/tenant/bills');
     expect(bills.status).toBe(200);
@@ -163,6 +236,37 @@ describe('Portal Penghuni & CSRF Multipart', () => {
     const payments = await agent.get('/tenant/payments');
     expect(payments.status).toBe(200);
     expect(payments.text).toContain('/tenant/payments/50/proof');
+  });
+
+  test('dashboard penghuni menampilkan keadaan kosong tanpa data sewa atau aktivitas', async () => {
+    rentalRepository.listByTenant.mockResolvedValue([]);
+    billRepository.listByTenant.mockResolvedValue([]);
+    paymentRepository.listByTenant.mockResolvedValue([]);
+    complaintRepository.listByTenant.mockResolvedValue([]);
+    announcementRepository.listPublished.mockResolvedValue([]);
+
+    const agent = await loginAs({
+      id: 2,
+      nama: 'Sari',
+      email: 'sari@example.com',
+      password_hash: tenantHash,
+      role: 'penghuni',
+      status_akun: 'Aktif',
+    });
+
+    const dash = await agent.get('/tenant/dashboard');
+    expect(dash.status).toBe(200);
+    expect(dash.text).toContain('Belum ada sewa aktif');
+    expect(dash.text).toContain('Belum ada tagihan');
+    expect(dash.text).toContain('Belum ada pembayaran');
+    expect(dash.text).toContain('Tidak ada keluhan yang sedang ditangani');
+    expect(dash.text).toContain('Belum ada pengumuman terbaru');
+    expect(dash.text).toContain('Ajukan keluhan');
+
+    const rental = await agent.get('/tenant/rental');
+    expect(rental.status).toBe(200);
+    expect(rental.text).toContain('Belum ada sewa aktif');
+    expect(rental.text).toContain('Belum ada riwayat sewa');
   });
 
   test('penghuni tidak bisa melihat bukti pembayaran milik penghuni lain', async () => {

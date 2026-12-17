@@ -1,68 +1,44 @@
 <%- include('../partials/head') %>
 <% const value = (key, fallback) => (old[key] !== undefined ? old[key] : fallback); %>
-<div class="app">
+<div class="app admin-room-page">
   <%- include('../partials/sidebar-admin', { active: 'Kamar dan Sewa' }) %>
   <main class="main">
     <%- include('../partials/flash') %>
-    <div class="page-head">
+    <div class="page-head rooms-page-head">
       <div>
         <p class="eyebrow">Kamar dan sewa</p>
         <h1>Kamar dan Sewa</h1>
       </div>
+      <span class="rooms-total"><%= summary.total %> kamar terdaftar</span>
     </div>
 
-    <div class="row">
-      <div style="flex:1 1 560px">
-        <form method="GET" action="/admin/rooms" class="actions" style="margin:0 0 14px" role="search">
-          <input type="search" name="q" value="<%= q %>" placeholder="Cari kode kamar atau nama penghuni" aria-label="Cari kamar" style="flex:1 1 220px">
-          <button class="btn btn-sm">Cari</button>
-          <% if (q) { %><a class="btn btn-outline btn-sm" href="/admin/rooms">Reset</a><% } %>
-        </form>
-        <div class="actions" style="margin:0 0 14px">
-          <span class="badge badge-ok"><%= summary.terisi %> terisi</span>
-          <span class="badge badge-warn"><%= summary.kosong %> kosong</span>
-        </div>
-
-        <% if (rooms.length === 0) { %>
-          <div class="card"><p class="muted"><%= q ? 'Tidak ada kamar atau penghuni yang cocok.' : 'Belum ada kamar. Tambahkan lewat formulir di samping.' %></p></div>
-        <% } %>
-
-        <div class="grid-rooms">
-          <% rooms.forEach(r => { %>
-            <div class="card" style="padding:16px">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                <b style="font-size:17px"><%= r.kode_kamar %></b>
-                <% if (r.status === 'Terisi') { %><span class="badge badge-ok">Terisi</span>
-                <% } else if (r.status === 'Kosong') { %><span class="badge badge-warn">Kosong</span>
-                <% } else { %><span class="badge">Nonaktif</span><% } %>
-              </div>
-              <p style="font-size:14px;margin-top:10px"><%= rupiah(r.harga_sewa) %> / bulan</p>
-              <p class="muted"><%= r.penghuni ? r.penghuni : 'Belum dihuni' %></p>
-              <div class="actions">
-                <a class="btn btn-outline btn-sm" href="/admin/rooms?edit=<%= r.id %>">Ubah</a>
-                <% if (r.status === 'Terisi' && r.rental_id) { %>
-                  <a class="btn btn-outline btn-sm" href="/admin/rentals/<%= r.rental_id %>">Detail sewa</a>
-                <% } %>
-                <% if (r.status === 'Kosong') { %>
-                  <a class="btn btn-sm" href="/admin/rentals/new?room=<%= r.id %>">Buat sewa</a>
-                  <form action="/admin/rooms/<%= r.id %>/deactivate" method="POST">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <button class="btn btn-danger btn-sm">Nonaktifkan</button>
-                  </form>
-                <% } else if (r.status === 'Nonaktif') { %>
-                  <form action="/admin/rooms/<%= r.id %>/activate" method="POST">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <button class="btn btn-sm">Aktifkan</button>
-                  </form>
-                <% } %>
-              </div>
-            </div>
-          <% }) %>
-        </div>
+    <div class="rooms-toolbar">
+      <form method="GET" action="/admin/rooms" class="rooms-search" role="search">
+        <label class="sr-only" for="roomSearch">Cari kamar</label>
+        <input id="roomSearch" type="search" name="q" value="<%= q %>" placeholder="Cari kode kamar atau nama penghuni">
+        <button class="btn btn-sm" type="submit">Cari</button>
+        <% if (q) { %><a class="btn btn-outline btn-sm" href="/admin/rooms">Reset</a><% } %>
+      </form>
+      <div class="rooms-summary" aria-label="Ringkasan kamar">
+        <span class="rooms-summary-item"><i class="room-status-dot occupied"></i><strong><%= summary.terisi %></strong> terisi</span>
+        <span class="rooms-summary-item"><i class="room-status-dot vacant"></i><strong><%= summary.kosong %></strong> kosong</span>
       </div>
+    </div>
 
-      <div class="card" style="flex:0 1 340px">
-        <h3 style="font-size:17px"><%= editing ? 'Ubah kamar' : 'Tambah kamar' %></h3>
+    <details class="room-form-panel" <%= editing || errors.length ? 'open' : '' %>>
+      <summary>
+        <span class="room-form-heading">
+          <strong><%= editing ? 'Ubah data kamar' : 'Tambah kamar baru' %></strong>
+          <small><%= editing ? 'Perbarui informasi kamar yang dipilih.' : 'Buka formulir saat ingin mendaftarkan kamar.' %></small>
+        </span>
+        <span class="room-form-toggle">
+          <span class="room-form-closed"><%= editing ? 'Tutup formulir' : 'Tambah kamar' %></span>
+          <span class="room-form-open">Tutup formulir</span>
+          <b aria-hidden="true">+</b>
+        </span>
+      </summary>
+      <div class="room-form-body">
+        <h3><%= editing ? 'Informasi kamar' : 'Informasi kamar baru' %></h3>
         <% if (errors.length) { %>
           <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
         <% } %>
@@ -82,7 +58,53 @@
           </div>
         </form>
       </div>
-    </div>
+    </details>
+
+    <% if (rooms.length === 0) { %>
+      <div class="card rooms-empty"><p class="muted"><%= q ? 'Tidak ada kamar atau penghuni yang cocok.' : 'Belum ada kamar. Gunakan panel tambah kamar untuk memulai.' %></p></div>
+    <% } else { %>
+      <section class="grid-rooms room-grid" aria-label="Daftar kamar">
+        <% rooms.forEach(r => { %>
+          <article class="card room-card">
+            <div class="room-card-top">
+              <div>
+                <span class="eyebrow">Kamar</span>
+                <h2><%= r.kode_kamar %></h2>
+              </div>
+              <% if (r.status === 'Terisi') { %><span class="badge badge-ok">Terisi</span>
+              <% } else if (r.status === 'Kosong') { %><span class="badge badge-warn">Kosong</span>
+              <% } else { %><span class="badge">Nonaktif</span><% } %>
+            </div>
+            <div class="room-card-info">
+              <strong><%= rupiah(r.harga_sewa) %><small> / bulan</small></strong>
+              <span class="room-occupant"><%= r.penghuni ? r.penghuni : 'Belum dihuni' %></span>
+            </div>
+            <div class="room-card-actions">
+              <% if (r.status === 'Kosong') { %>
+                <a class="btn btn-sm" href="/admin/rentals/new?room=<%= r.id %>">Buat sewa</a>
+              <% } else if (r.status === 'Terisi' && r.rental_id) { %>
+                <a class="btn btn-sm" href="/admin/rentals/<%= r.rental_id %>">Detail sewa</a>
+              <% } else { %>
+                <form action="/admin/rooms/<%= r.id %>/activate" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="btn btn-sm" type="submit">Aktifkan</button>
+                </form>
+              <% } %>
+              <a class="btn btn-outline btn-sm" href="/admin/rooms?edit=<%= r.id %>">Ubah</a>
+              <% if (r.status === 'Kosong') { %>
+                <details class="room-card-more">
+                  <summary aria-label="Aksi lain untuk kamar <%= r.kode_kamar %>">•••</summary>
+                  <form action="/admin/rooms/<%= r.id %>/deactivate" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit">Nonaktifkan kamar</button>
+                  </form>
+                </details>
+              <% } %>
+            </div>
+          </article>
+        <% }) %>
+      </section>
+    <% } %>
   </main>
 </div>
 <%- include('../partials/foot') %>

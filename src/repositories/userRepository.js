@@ -29,13 +29,15 @@ function createTenantAccount(data) {
   });
 }
 
-async function listTenantsByStatus(status) {
+async function listTenantsByStatus(status, limit = null) {
+  const params = [ROLE.TENANT, status];
+  const limitClause = limit ? `LIMIT $${params.push(limit)}` : '';
   const { rows } = await pool.query(
     `SELECT u.id, u.nama, u.email, u.created_at, t.kontak
      FROM users u LEFT JOIN tenants t ON t.user_id = u.id
      WHERE u.role = $1 AND u.status_akun = $2
-     ORDER BY u.created_at ASC`,
-    [ROLE.TENANT, status]
+     ORDER BY u.created_at ASC ${limitClause}`,
+    params
   );
   return rows;
 }

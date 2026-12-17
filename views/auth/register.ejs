@@ -1,36 +1,72 @@
 <%- include('../partials/head') %>
 <div class="auth">
-  <div class="auth-side">
+  <aside class="auth-side">
     <a class="brand-link" href="/"><%- include('../partials/logo') %>Kos Mama</a>
-    <div>
-      <h1>Daftar sekali, urusan kos jadi <span>lebih tenang</span>.</h1>
-      <p class="muted" style="margin-top:16px;font-size:15px">Setelah mendaftar, akun Anda ditinjau Admin. Anda bisa masuk begitu akun disetujui.</p>
+    <div class="auth-intro">
+      <p class="eyebrow">Mulai dari sini</p>
+      <h1>Urusan kos jadi <span>lebih tenang.</span></h1>
+      <p class="auth-caption">Setelah mendaftar, akun Anda ditinjau Admin. Anda dapat masuk setelah akun disetujui.</p>
     </div>
-    <p class="muted">Jalan Batang Kapur 14, Padang</p>
-  </div>
-  <div class="auth-form">
+    <p class="muted auth-address">Kos Mama <span>·</span> Padang, Sumatera Barat</p>
+  </aside>
+  <main class="auth-form">
     <div class="box">
-      <h2 style="font-size:26px">Buat akun penghuni</h2>
-      <p class="muted" style="margin:6px 0 16px">Isi data dasar Anda.</p>
+      <p class="eyebrow">Registrasi penghuni</p>
+      <h2>Buat akun</h2>
+      <p class="muted">Isi data dasar Anda untuk mengajukan akses portal.</p>
       <% if (errors.length) { %>
         <div class="alert alert-danger"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
       <% } %>
       <form action="/register" method="POST" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <label for="nama">Nama lengkap</label>
-        <input type="text" id="nama" name="nama" value="<%= old.nama || '' %>" autocomplete="name" required>
-        <label for="kontak">Nomor HP</label>
-        <input type="text" id="kontak" name="kontak" value="<%= old.kontak || '' %>" autocomplete="tel" required>
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" value="<%= old.email || '' %>" autocomplete="email" required>
-        <label for="password">Kata sandi (minimal 8 karakter)</label>
-        <input type="password" id="password" name="password" autocomplete="new-password" required>
-        <label for="konfirmasi_password">Ulangi kata sandi</label>
-        <input type="password" id="konfirmasi_password" name="konfirmasi_password" autocomplete="new-password" required>
-        <button class="btn" style="width:100%;margin-top:24px">Daftar</button>
+        <div class="auth-field">
+          <label for="nama">Nama lengkap</label>
+          <input type="text" id="nama" name="nama" value="<%= old.nama || '' %>" autocomplete="name" required>
+        </div>
+        <div class="auth-field">
+          <label for="kontak">Nomor HP</label>
+          <input type="text" id="kontak" name="kontak" value="<%= old.kontak || '' %>" autocomplete="tel" required>
+        </div>
+        <div class="auth-field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" value="<%= old.email || '' %>" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="password">Kata sandi <span class="auth-hint">Minimal 8 karakter</span></label>
+          <div class="pw-field">
+            <input type="password" id="password" name="password" autocomplete="new-password" required>
+            <button class="pw-toggle" type="button" data-pw-toggle aria-label="Tampilkan kata sandi" aria-pressed="false">
+              <svg class="icon-show" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+              <svg class="icon-hide" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.7M6.2 6.3C3.8 8 2.5 12 2.5 12s3.4 6 9.5 6c1.3 0 2.5-.3 3.5-.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="konfirmasi_password">Ulangi kata sandi</label>
+          <div class="pw-field">
+            <input type="password" id="konfirmasi_password" name="konfirmasi_password" autocomplete="new-password" required>
+            <button class="pw-toggle" type="button" data-pw-toggle aria-label="Tampilkan kata sandi" aria-pressed="false">
+              <svg class="icon-show" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+              <svg class="icon-hide" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.7M6.2 6.3C3.8 8 2.5 12 2.5 12s3.4 6 9.5 6c1.3 0 2.5-.3 3.5-.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn auth-submit" type="submit">Kirim pendaftaran</button>
       </form>
-      <p class="muted" style="margin-top:16px">Sudah punya akun? <a href="/login" class="accent" style="font-weight:600">Masuk</a></p>
+      <p class="auth-switch">Sudah punya akun? <a href="/login">Masuk</a></p>
     </div>
-  </div>
+  </main>
 </div>
 <%- include('../partials/foot') %>

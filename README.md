@@ -254,14 +254,14 @@ Gunakan status:
 
 | Modul | Status | Catatan |
 |---|---|---|
-| Autentikasi dan hak akses | Perlu diperiksa | Verifikasi kondisi project saat ini |
-| Data penghuni dan kamar | Perlu diperiksa | Verifikasi kondisi project saat ini |
-| Sewa dan tagihan | Perlu diperiksa | Verifikasi aturan tanggal dan duplikasi |
-| Pembayaran dan pemasukan | Perlu diperiksa | Verifikasi transaksi dan pembatalan |
-| Keluhan dan maintenance | Perlu diperiksa | Verifikasi akses dan relasi |
-| Inventaris dan pengeluaran | Perlu diperiksa | Verifikasi pencatatan |
-| Laporan dan rekap tagihan | Perlu diperiksa | Verifikasi perhitungan |
-| Pengumuman dan profil kos | Perlu diperiksa | Verifikasi publikasi dan halaman publik |
+| Autentikasi dan hak akses | Selesai | Registrasi, login, logout, konfirmasi/pembuatan akun, CSRF, pembatasan role |
+| Data penghuni dan kamar | Selesai | CRUD kamar, data penghuni & wali, pencarian, aktif/nonaktif |
+| Sewa dan tagihan | Selesai | Sewa aktif tunggal, tagihan pertama & scheduler, penanda Terlambat, WA link |
+| Pembayaran dan pemasukan | Selesai | Pencatatan & pembatalan transaksi tunggal, pemasukan otomatis, bukti unggahan |
+| Keluhan dan maintenance | Selesai | Keluhan + foto, tindak lanjut Admin, maintenance & biaya perbaikan otomatis |
+| Inventaris dan pengeluaran | Selesai | Inventaris & riwayat perbaikan, pengeluaran operasional terhubung maintenance |
+| Laporan dan rekap tagihan | Selesai | Laporan keuangan rentang tanggal & rekap tagihan periode siap cetak browser |
+| Pengumuman dan profil kos | Selesai | CRUD pengumuman (Draf/Dipublikasikan), profil kos, rekening, halaman publik |
 
 ---
 

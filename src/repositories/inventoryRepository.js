@@ -55,4 +55,14 @@ async function update(id, data, db = pool) {
   return rowCount > 0;
 }
 
-module.exports = { list, findById, create, update };
+async function countSummary(db = pool) {
+  const { rows } = await db.query(
+    `SELECT
+       COUNT(*)::int AS total,
+       COUNT(*) FILTER (WHERE kondisi <> 'Baik')::int AS perlu_perhatian
+     FROM inventory`
+  );
+  return rows[0];
+}
+
+module.exports = { list, findById, create, update, countSummary };

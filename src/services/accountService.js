@@ -7,7 +7,7 @@ const { isUniqueViolation } = require('../utils/dbErrors');
 
 const ALREADY_PROCESSED = 'Akun tidak ditemukan atau sudah diproses.';
 
-const listPending = () => userRepository.listTenantsByStatus(ACCOUNT_STATUS.PENDING);
+const listPending = (limit = null) => userRepository.listTenantsByStatus(ACCOUNT_STATUS.PENDING, limit);
 
 async function approve(id) {
   const ok = await userRepository.updatePendingStatus(id, ACCOUNT_STATUS.ACTIVE, null);

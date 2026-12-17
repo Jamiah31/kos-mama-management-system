@@ -1,0 +1,179 @@
+<%- include('../partials/head') %>
+<% const value = (key, fallback) => (old[key] !== undefined ? old[key] : (fallback !== undefined && fallback !== null ? fallback : '')); %>
+<div class="app">
+  <%- include('../partials/sidebar-admin', { active: 'Keuangan' }) %>
+  <main class="main">
+    <%- include('../partials/flash') %>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Laporan keuangan &amp; pengeluaran</p>
+        <h1>Keuangan</h1>
+        <p class="muted">Periode laporan: <%= tanggal(range.from) %> &ndash; <%= tanggal(range.to) %></p>
+      </div>
+      <div class="actions no-print" style="margin:0">
+        <button type="button" class="btn btn-outline btn-sm" data-print>Cetak laporan</button>
+      </div>
+    </div>
+
+    <div class="card no-print" style="margin-bottom:16px">
+      <form method="GET" action="/admin/finance" class="toolbar" style="margin:0">
+        <div class="actions" style="margin:0;align-items:center">
+          <div>
+            <label for="dari" style="margin:0 0 4px">Dari tanggal</label>
+            <input type="date" id="dari" name="dari" value="<%= range.from %>" style="min-height:38px">
+          </div>
+          <div>
+            <label for="sampai" style="margin:0 0 4px">Sampai tanggal</label>
+            <input type="date" id="sampai" name="sampai" value="<%= range.to %>" style="min-height:38px">
+          </div>
+          <div>
+            <label for="periode" style="margin:0 0 4px">Periode rekap tagihan</label>
+            <input type="month" id="periode" name="periode" value="<%= periodeValue %>" style="min-height:38px">
+          </div>
+        </div>
+        <div class="actions" style="margin:0">
+          <button class="btn btn-sm">Tampilkan</button>
+          <a class="btn btn-outline btn-sm" href="/admin/finance">Bulan ini</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="stats">
+      <div class="card stat">
+        <p class="muted">Pemasukan sewa (Valid)</p>
+        <p class="num"><%= rupiah(totalPemasukan) %></p>
+        <p class="muted"><%= incomes.length %> transaksi tercatat</p>
+      </div>
+      <div class="card stat">
+        <p class="muted">Total pengeluaran</p>
+        <p class="num"><%= rupiah(totalPengeluaran) %></p>
+        <p class="muted"><%= expenses.length %> catatan pengeluaran</p>
+      </div>
+      <div class="card stat">
+        <p class="muted">Saldo bersih</p>
+        <p class="num" style="color:<%= saldoBersih >= 0 ? 'var(--dark)' : 'var(--red-dark)' %>"><%= rupiah(saldoBersih) %></p>
+        <p class="muted">Pemasukan valid dikurangi pengeluaran</p>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:20px">
+      <div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="font-size:17px">Rincian pemasukan (Valid)</h2>
+            <span class="muted">Transaksi dibatalkan tidak dihitung</span>
+          </div>
+          <% if (incomes.length === 0) { %>
+            <p class="muted">Belum ada pemasukan berstatus Valid pada rentang tanggal ini.</p>
+          <% } else { %>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Tanggal</th><th>Keterangan</th><th>Metode</th><th>Nominal</th></tr>
+                <% incomes.forEach(item => { %>
+                  <tr>
+                    <td><%= tanggal(item.tanggal) %></td>
+                    <td><b><%= item.kategori %></b><span class="cell-sub"><%= item.keterangan || '-' %></span></td>
+                    <td><%= item.metode %></td>
+                    <td><b><%= rupiah(item.nominal) %></b></td>
+                  </tr>
+                <% }) %>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="font-size:17px">Rincian pengeluaran</h2>
+            <% if (expenseByCategory.length > 0) { %>
+              <div class="chips">
+                <% expenseByCategory.forEach(c => { %>
+                  <span class="badge"><%= c.kategori %>: <%= rupiah(c.total) %></span>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+          <% if (expenses.length === 0) { %>
+            <p class="muted">Belum ada pengeluaran pada rentang tanggal ini.</p>
+          <% } else { %>
+            <div class="table-wrap">
+              <table>
+                <tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th></tr>
+                <% expenses.forEach(item => { %>
+                  <tr>
+                    <td><%= tanggal(item.tanggal) %></td>
+                    <td><span class="badge"><%= item.kategori %></span></td>
+                    <td>
+                      <%= item.keterangan || '-' %>
+                      <% if (item.maintenance_judul) { %>
+                        <span class="cell-sub">Terkait maintenance: <%= item.maintenance_judul %></span>
+                      <% } %>
+                    </td>
+                    <td><b><%= rupiah(item.nominal) %></b></td>
+                  </tr>
+                <% }) %>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h2 style="font-size:17px">Rekap tagihan <%= billRecap.periodeLabel %></h2>
+            <a class="btn-link no-print" href="/admin/bills?periode=<%= periodeValue %>">Buka daftar tagihan</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <tr><th>Ringkasan</th><th>Jumlah tagihan</th><th>Total nominal</th></tr>
+              <tr><td>Total tagihan periode</td><td><b><%= billRecap.totalJumlah %></b></td><td><b><%= rupiah(billRecap.totalNominal) %></b></td></tr>
+              <tr><td><span class="badge badge-ok">Sudah dibayar</span></td><td><%= billRecap.sudahDibayarJumlah %></td><td><%= rupiah(billRecap.sudahDibayarNominal) %></td></tr>
+              <tr><td><span class="badge">Belum dibayar</span></td><td><%= billRecap.belumDibayarJumlah %></td><td><%= rupiah(billRecap.belumDibayarNominal) %></td></tr>
+              <tr><td><span class="badge badge-late">Melewati jatuh tempo</span></td><td><%= billRecap.terlambatJumlah %></td><td><%= rupiah(billRecap.terlambatNominal) %></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card no-print" style="flex:1 1 320px">
+        <h2 style="font-size:17px">Catat pengeluaran</h2>
+        <p class="muted" style="margin-top:4px">Pengeluaran perbaikan dari maintenance yang selesai berbiaya sudah dicatat otomatis dan tidak perlu diinput ulang.</p>
+        <% if (errors.length) { %>
+          <div class="alert alert-danger" style="margin-top:12px"><% errors.forEach(e => { %><div><%= e.msg %></div><% }) %></div>
+        <% } %>
+        <form action="/admin/finance/expenses" method="POST" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <label for="tanggal">Tanggal pengeluaran</label>
+          <input type="date" id="tanggal" name="tanggal" value="<%= value('tanggal', todayInput) %>" required>
+
+          <label for="kategori">Kategori</label>
+          <select id="kategori" name="kategori" required>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>" <%= value('kategori') === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+
+          <label for="nominal">Nominal (Rp)</label>
+          <input type="number" id="nominal" name="nominal" min="0" step="1000" placeholder="150000" value="<%= value('nominal') %>" required>
+
+          <label for="maintenance_id">Hubungkan ke maintenance (opsional)</label>
+          <select id="maintenance_id" name="maintenance_id">
+            <option value="">Tidak dihubungkan</option>
+            <% maintenanceOptions.forEach(m => { %>
+              <option value="<%= m.id %>" <%= String(value('maintenance_id')) === String(m.id) ? 'selected' : '' %>>#<%= m.id %> - <%= m.judul %><%= m.kode_kamar ? ' (Kamar ' + m.kode_kamar + ')' : '' %></option>
+            <% }) %>
+          </select>
+
+          <label for="keterangan">Keterangan (opsional)</label>
+          <textarea id="keterangan" name="keterangan" maxlength="1000" placeholder="Contoh: Tagihan listrik bulan berjalan"><%= value('keterangan') %></textarea>
+
+          <div class="actions" style="margin-top:18px">
+            <button class="btn" style="width:100%">Simpan pengeluaran</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script src="/js/print.js"></script>
+</div>
+<%- include('../partials/foot') %>

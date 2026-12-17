@@ -1,3 +1,6 @@
 <% if (flash) { %>
-  <div class="alert alert-<%= flash.type %>" role="status"><%= flash.text %></div>
+  <div class="alert alert-<%= flash.type %>" role="status">
+    <span class="alert-mark" aria-hidden="true"><%= flash.type === 'success' ? '✓' : '!' %></span>
+    <span><%= flash.text %></span>
+  </div>
 <% } %>

@@ -150,10 +150,6 @@ describe('Penghuni', () => {
   test('ubah data memperbarui nama dan data wali', async () => {
     const tenant = await createTenant();
     await tenantService.updateProfile(tenant.id, {
-      nama: 'Nama Baru', kontak: '0899999999', alamat_asal: 'Bukittinggi',
-      nama_wali: 'Ibu Ratna', kontak_wali: '0811111111', hubungan_wali: 'Ibu',
-    });
-    await tenantService.updateProfile(tenant.id, {
       nama: 'Nama Baru', email: tenant.email, kontak: '0899999999', alamat_asal: 'Bukittinggi',
       nama_wali: 'Ibu Ratna', kontak_wali: '0811111111', hubungan_wali: 'Ibu',
     });

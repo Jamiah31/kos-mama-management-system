@@ -10,13 +10,7 @@ const DEFAULT_PROFILE = {
   fasilitas_umum: '',
   kontak_wa: null,
 };
-const DEFAULT_FACILITIES = ['Air PAM', 'Listrik', 'Wi-Fi'];
-const PLACEHOLDER = /^isi\s/i; // teks bawaan dari data awal migrasi
-
-function parseFacilities(text) {
-  const items = String(text || '').split(/[,\n]/).map((s) => s.trim()).filter((s) => s && !PLACEHOLDER.test(s));
-  return items.length ? items : DEFAULT_FACILITIES;
-}
+const PUBLIC_FACILITIES = ['Air PAM', 'Listrik', 'Wi-Fi', 'Kasur', 'Lemari'];
 
 async function getHomeData() {
   const [stored, vacantRooms, summary] = await Promise.all([
@@ -35,7 +29,7 @@ async function getHomeData() {
     profile,
     summary,
     vacantRooms,
-    facilities: parseFacilities(profile.fasilitas_umum),
+    facilities: [...PUBLIC_FACILITIES],
     minPrice: prices.length ? Math.min(...prices) : null,
     maxPrice: prices.length ? Math.max(...prices) : null,
     whatsappUrl: toWhatsAppUrl(profile.kontak_wa, `Halo, saya ingin menanyakan kamar di ${profile.nama_kos}.`),
@@ -44,4 +38,4 @@ async function getHomeData() {
   };
 }
 
-module.exports = { getHomeData, parseFacilities };
+module.exports = { getHomeData, PUBLIC_FACILITIES };

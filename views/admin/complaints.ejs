@@ -43,7 +43,7 @@
                   <td>
                     <span class="badge <%= c.status === 'Selesai' ? 'badge-ok' : (c.status === 'Diproses' ? 'badge-warn' : '') %>"><%= c.status %></span>
                   </td>
-                  <td><a class="btn btn-outline btn-sm" href="/admin/complaints?status=<%= filter %>&pilih=<%= c.id %>">Tindak lanjut</a></td>
+                  <td><a class="btn btn-sm" href="/admin/complaints?status=<%= filter %>&pilih=<%= c.id %>">Tindak lanjut</a></td>
                 </tr>
               <% }) %>
             </table>
@@ -79,7 +79,7 @@
             <label for="catatan_tindak_lanjut">Catatan tindak lanjut</label>
             <textarea id="catatan_tindak_lanjut" name="catatan_tindak_lanjut" maxlength="1000" placeholder="Contoh: Tukang dijadwalkan besok pagi"><%= selected.catatan_tindak_lanjut || '' %></textarea>
 
-            <div class="actions" style="margin-top:16px">
+            <div class="complaint-detail-actions">
               <button class="btn">Simpan status</button>
               <a class="btn btn-outline" href="/admin/maintenance?dari_keluhan=<%= selected.id %>">Buat maintenance</a>
             </div>
